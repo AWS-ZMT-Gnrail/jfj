@@ -1,0 +1,3310 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MUSEUMS THROUGH TIME — المتاحف عبر الزمن | فاطمة عبد الفتاح جاد محمد</title>
+  <!-- Google Fonts: Cairo & Tajawal for crisp Arabic typography + Cinzel for monumental architectural inscriptions -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Cinzel:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --gold: #d4af37;
+      --gold-light: #f3d985;
+      --gold-dark: #997a15;
+      --sandstone: #e6d5b8;
+      --marble: #f8f6f0;
+      --brown: #2b1d12;
+      --burgundy: #5e1924;
+      --navy: #0c1424;
+      --cyan: #22d3ee;
+      --panel-bg: rgba(14, 18, 28, 0.88);
+      --panel-border: rgba(212, 175, 55, 0.42);
+      --text-main: #f5f2eb;
+      --text-muted: #c7bfa8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #080b12;
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      color: var(--text-main);
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ================= LOADING SCREEN ================= */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: radial-gradient(circle at center, #1b2234 0%, #070a10 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.8s ease;
+    }
+    .loader-emblem {
+      width: 84px;
+      height: 84px;
+      border: 3px solid var(--gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      box-shadow: 0 0 30px rgba(212, 175, 55, 0.35);
+      animation: pulseGlow 2s infinite ease-in-out;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(212, 175, 55, 0.3); }
+      50% { transform: scale(1.06); box-shadow: 0 0 40px rgba(212, 175, 55, 0.65); }
+    }
+    .progress-bar-wrap {
+      width: min(420px, 80vw);
+      height: 8px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 16px;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+    }
+    #loading-progress {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
+      transition: width 0.25s ease;
+    }
+
+    /* ================= CINEMATIC INTRO SCREEN ================= */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: linear-gradient(180deg, rgba(8,11,18,0.45) 0%, rgba(8,11,18,0.25) 45%, rgba(8,11,18,0.88) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 36px 48px;
+      pointer-events: auto;
+      transition: opacity 0.6s ease;
+    }
+    #intro-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .intro-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+      padding-bottom: 14px;
+    }
+    .author-badge {
+      background: rgba(14, 18, 28, 0.82);
+      border: 1px solid var(--panel-border);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      color: var(--gold-light);
+      backdrop-filter: blur(8px);
+    }
+    .intro-center {
+      max-width: 820px;
+      margin: 0 auto;
+      text-align: center;
+      background: rgba(10, 14, 24, 0.68);
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      border-radius: 24px;
+      padding: 36px 42px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    .title-en {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.6rem, 3.2vw, 2.7rem);
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      font-weight: 800;
+      text-shadow: 0 2px 18px rgba(212, 175, 55, 0.45);
+    }
+    .title-ar {
+      font-size: clamp(2.1rem, 4.2vw, 3.4rem);
+      font-weight: 900;
+      color: #ffffff;
+      margin: 6px 0 12px;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+    }
+    .intro-subtitle {
+      font-size: 1.15rem;
+      color: var(--sandstone);
+      line-height: 1.75;
+      margin-bottom: 28px;
+    }
+    .intro-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #d4af37 0%, #b38728 100%);
+      color: #120d05;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      padding: 14px 32px;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(212, 175, 55, 0.65);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 14px 24px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 14px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: all 0.2s ease;
+    }
+    .btn-secondary:hover {
+      background: rgba(212, 175, 55, 0.2);
+      border-color: var(--gold);
+    }
+
+    /* ================= FIRST-PERSON HUD ================= */
+    #hud {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      pointer-events: none;
+      display: none;
+    }
+    #hud.active {
+      display: block;
+    }
+
+    /* Top HUD Bar */
+    .hud-top {
+      position: absolute;
+      top: 18px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .location-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-right: 5px solid var(--gold);
+      border-radius: 16px;
+      padding: 12px 20px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      min-width: 290px;
+    }
+    .era-tag {
+      font-size: 0.8rem;
+      color: var(--gold-light);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .room-title-hud {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 2px;
+    }
+    .room-sub-en {
+      font-family: 'Cinzel', serif;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Toolbar Buttons (Interactive when mouse unlocked or via shortcuts) */
+    .hud-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: auto;
+      justify-content: flex-end;
+    }
+    .hud-btn {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      color: var(--text-main);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hud-btn:hover, .hud-btn.active-tool {
+      background: rgba(212, 175, 55, 0.25);
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    /* Center Crosshair & Interaction Prompt */
+    #crosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 12px;
+      height: 12px;
+      transform: translate(-50%, -50%);
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      border-radius: 50%;
+      transition: all 0.15s ease;
+      box-shadow: 0 0 8px rgba(0,0,0,0.8);
+    }
+    #crosshair.target-active {
+      width: 22px;
+      height: 22px;
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.25);
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.85);
+    }
+
+    #interact-prompt {
+      position: absolute;
+      top: calc(50% + 28px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(12, 16, 26, 0.92);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+      display: none;
+      white-space: nowrap;
+    }
+    .key-cap {
+      display: inline-block;
+      background: var(--gold);
+      color: #111;
+      font-weight: 900;
+      padding: 1px 8px;
+      border-radius: 6px;
+      margin: 0 4px;
+      font-size: 0.88rem;
+    }
+
+    /* Pointer Lock Reminder Banner */
+    #lock-banner {
+      position: absolute;
+      top: 96px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(94, 25, 36, 0.92);
+      border: 1px solid var(--gold);
+      color: #fff;
+      padding: 10px 24px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      pointer-events: auto;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      display: none;
+    }
+
+    /* Bottom Left: Mini-Map */
+    #minimap-box {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 10px;
+      backdrop-filter: blur(10px);
+      pointer-events: auto;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+    }
+    #minimap-canvas {
+      width: 220px;
+      height: 180px;
+      border-radius: 12px;
+      background: #0a0f1a;
+      display: block;
+    }
+    .minimap-caption {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 6px;
+      font-weight: 700;
+    }
+
+    /* Bottom Right: Guided Tour & Controls Hint */
+    #guided-tour-box {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      width: 340px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 14px 18px;
+      backdrop-filter: blur(10px);
+      pointer-events: auto;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+    }
+    .tour-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .tour-badge {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .tour-step-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .tour-step-desc {
+      font-size: 0.84rem;
+      color: var(--sandstone);
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+    .tour-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .tour-btn {
+      background: rgba(212, 175, 55, 0.18);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: var(--gold-light);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tour-btn:hover {
+      background: var(--gold);
+      color: #111;
+    }
+
+    .controls-strip {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(12, 16, 26, 0.78);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* ================= MODAL SYSTEM ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 600;
+      background: rgba(5, 8, 15, 0.82);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      background: linear-gradient(160deg, #131929 0%, #0b0f19 100%);
+      border: 1px solid var(--gold);
+      border-radius: 24px;
+      width: min(920px, 95vw);
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 28px 34px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85);
+      position: relative;
+      color: var(--text-main);
+    }
+    .modal-close {
+      position: sticky;
+      top: 0;
+      float: left;
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .modal-close:hover {
+      background: var(--gold);
+      color: #111;
+    }
+
+    .modal-tag {
+      display: inline-block;
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      color: var(--gold-light);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .modal-title {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 14px;
+    }
+    .exhibit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 24px;
+      margin-top: 14px;
+    }
+    @media (max-width: 760px) {
+      .exhibit-grid { grid-template-columns: 1fr; }
+    }
+    .exhibit-visual-box {
+      background: radial-gradient(circle at center, #202940 0%, #0a0e17 100%);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .info-section {
+      background: rgba(255, 255, 255, 0.04);
+      border-right: 3px solid var(--gold);
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .info-section h4 {
+      color: var(--gold-light);
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+    .info-section p {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #e8e4da;
+    }
+
+    /* Demos & Quiz Styling */
+    .demo-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+      padding-bottom: 12px;
+    }
+    .demo-tab {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .demo-tab.active {
+      background: var(--gold);
+      color: #111;
+    }
+    .demo-panel {
+      display: none;
+    }
+    .demo-panel.active {
+      display: block;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .interactive-item-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .interactive-item-card:hover, .interactive-item-card.selected {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.16);
+      transform: translateY(-2px);
+    }
+
+    .quiz-option {
+      display: block;
+      width: 100%;
+      text-align: right;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: #fff;
+      padding: 13px 18px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .quiz-option:hover:not(:disabled) {
+      background: rgba(212, 175, 55, 0.2);
+      border-color: var(--gold);
+    }
+    .quiz-option.correct {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: #10b981;
+    }
+    .quiz-option.wrong {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: #ef4444;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #0b0f19; }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 99px; }
+  </style>
+</head>
+<body>
+
+  <!-- LOADING SCREEN -->
+  <div id="loading-screen">
+    <div class="loader-emblem">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8">
+        <path d="M3 21h18M4 18h16M6 18V9M10 18V9M14 18V9M18 18V9M2 9l10-6 10 6H2z"/>
+      </svg>
+    </div>
+    <h2 style="font-size: 1.5rem; font-weight: 800; color: #f3d985;">جارٍ تشييد صرح «المتاحف عبر الزمن»...</h2>
+    <p style="color: #c7bfa8; font-size: 0.95rem; margin-top: 6px;">تجهيز القاعات الثماني، المعروضات ثلاثية الأبعاد، وأنظمة المحاكاة التعليمية</p>
+    <div class="progress-bar-wrap">
+      <div id="loading-progress"></div>
+    </div>
+  </div>
+
+  <!-- 3D WEBGL VIEWPORT -->
+  <div id="canvas-container"></div>
+
+  <!-- CINEMATIC INTRO OVERLAY -->
+  <div id="intro-overlay">
+    <div class="intro-top-bar">
+      <div style="font-family: 'Cinzel', serif; color: var(--gold); font-weight: 700; letter-spacing: 0.12em;">
+        VIRTUAL ARCHITECTURAL HERITAGE EXPERIENCE
+      </div>
+      <div class="author-badge">
+        إعداد وتصميم: <strong>فاطمة عبد الفتاح جاد محمد</strong>
+      </div>
+    </div>
+
+    <div class="intro-center">
+      <div class="title-en">MUSEUMS THROUGH TIME</div>
+      <h1 class="title-ar">المتاحف عبر الزمن</h1>
+      <p class="intro-subtitle">
+        رحلة عبر تاريخ المتاحف، من مجموعات الحضارات القديمة إلى تجارب المستقبل الرقمية.<br>
+        تجربة معمارية ثلاثية الأبعاد بمنظور الشخص الأول تتيح لك السير الفعلي، فتح الأبواب التاريخية، واستكشاف تطور الفكر المتحفي عبر ثماني قاعات متصلة.
+      </p>
+      <div class="intro-actions">
+        <button id="btn-start-journey" class="btn-primary">ابدأ الرحلة عبر الزمن</button>
+        <button id="btn-about-museums" class="btn-secondary">تعرف على تاريخ المتاحف</button>
+        <button id="btn-controls-guide" class="btn-secondary">تعليمات الحركة</button>
+      </div>
+    </div>
+
+    <div style="text-align: center; font-size: 0.85rem; color: var(--text-muted);">
+      تجربة مخصصة لأجهزة الحاسوب (Desktop First-Person 3D) • مبنية باستخدام Three.js والهندسة المعمارية الإجرائية
+    </div>
+  </div>
+
+  <!-- IN-GAME FIRST-PERSON HUD -->
+  <div id="hud">
+    <div class="hud-top">
+      <div class="location-card">
+        <div class="era-tag" id="hud-era">الساحة الخارجية والمدخل الرئيسي</div>
+        <div class="room-title-hud" id="hud-room-name">واجهة متحف التاريخ المتحفي</div>
+        <div class="room-sub-en" id="hud-room-en">MONUMENTAL MUSEUM ENTRANCE</div>
+      </div>
+
+      <div class="hud-toolbar">
+        <button class="hud-btn" id="btn-open-demos" title="التجارب التعليمية التفاعلية الخمس">🧪 المختبرات التفاعلية (5)</button>
+        <button class="hud-btn" id="btn-open-timeline" title="الخط الزمني لتاريخ المتاحف">⏳ الخط الزمني</button>
+        <button class="hud-btn" id="btn-open-quiz" title="اختبار المعرفة المتحفية">🎓 الاختبار التفاعلي (20)</button>
+        <button class="hud-btn" id="btn-open-refs" title="المراجع المؤسسية">📚 المراجع</button>
+        <button class="hud-btn" id="btn-toggle-audio" title="تشغيل/كتم الصوت">🔊 الصوت</button>
+        <button class="hud-btn" id="btn-fullscreen" title="ملء الشاشة">⛶ ملء الشاشة</button>
+        <button class="hud-btn" id="btn-pause-menu" title="القائمة (ESC)">☰ القائمة</button>
+      </div>
+    </div>
+
+    <div id="lock-banner">انقر هنا أو على الشاشة لتفعيل التحكم بالماوس والسير داخل المتحف (ESC لإظهار المؤشر)</div>
+
+    <div id="crosshair"></div>
+    <div id="interact-prompt">اضغط <span class="key-cap">E</span> للتفاعل</div>
+
+    <!-- REAL-TIME ARCHITECTURAL MINI-MAP -->
+    <div id="minimap-box">
+      <canvas id="minimap-canvas" width="220" height="180"></canvas>
+      <div class="minimap-caption">المخطط المعماري الحي للمتحف (القاعات 01 – 08)</div>
+    </div>
+
+    <!-- CONTROLS STRIP -->
+    <div class="controls-strip">
+      <strong>W A S D</strong> للحركة • <strong>SHIFT</strong> للسرعة • <strong>الماوس</strong> للنظر • <strong>E</strong> لفتح الأبواب وفحص المعروضات • <strong>ESC</strong> لتحرير المؤشر
+    </div>
+
+    <!-- GUIDED TOUR WIDGET -->
+    <div id="guided-tour-box">
+      <div class="tour-header">
+        <span class="tour-badge" id="tour-progress-label">الجولة الإرشادية • المحطة 1 / 10</span>
+        <span style="font-size:0.75rem; color:var(--cyan);" id="tour-distance-label">المسافة: -- م</span>
+      </div>
+      <div class="tour-step-title" id="tour-title">المدخل التذكاري والبهو الرئيسي</div>
+      <div class="tour-step-desc" id="tour-desc">تقدم عبر البوابة الرئيسية نحو البهو الدائري المركزي لمشاهدة ساعة تطور المتاحف عبر العصور.</div>
+      <div class="tour-controls">
+        <button class="tour-btn" id="btn-tour-prev">→ السابق</button>
+        <span style="font-size:0.76rem; color:var(--text-muted);">سِر فعلياً نحو الوجهة</span>
+        <button class="tour-btn" id="btn-tour-next">التالي ←</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- UNIVERSAL MODAL CONTAINER -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal-card" id="modal-content">
+      <!-- Dynamic Content Injected Here -->
+    </div>
+  </div>
+
+  <!-- THREE.JS IMPORT MAP & MAIN APPLICATION SCRIPT -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+
+    // =========================================================================
+    // 1. HISTORICAL DATA, EXHIBITS (40+ ITEMS), TIMELINE, QUIZ & REFERENCES
+    // =========================================================================
+
+    const ROOMS_DATA = [
+      {
+        id: 'exterior',
+        code: '00',
+        name: 'الساحة الخارجية والمدخل التذكاري',
+        en: 'MONUMENTAL PLAZA & ENTRANCE',
+        era: 'مقدمة الرحلة المعمارية',
+        bounds: { minX: -24, maxX: 24, minZ: 28, maxZ: 56 },
+        color: '#d4af37',
+        ambientFreq: 110
+      },
+      {
+        id: 'atrium',
+        code: 'AT',
+        name: 'البهو المركزي وساعة تطور المتاحف',
+        en: 'CENTRAL ROTUNDA & CHRONOLOGICAL ATRIUM',
+        era: 'محور الربط التاريخي الشامل',
+        bounds: { minX: -12, maxX: 12, minZ: -38, maxZ: 28 },
+        color: '#e6d5b8',
+        ambientFreq: 130.81
+      },
+      {
+        id: 'room1',
+        code: '01',
+        name: 'قاعة 01: جذور المتاحف والمجموعات القديمة',
+        en: 'THE ORIGINS OF COLLECTIONS',
+        era: 'الألفية الثالثة – القرن السادس ق.م',
+        bounds: { minX: -32, maxX: -12, minZ: 12, maxZ: 26 },
+        color: '#c29b61',
+        ambientFreq: 98.00
+      },
+      {
+        id: 'room2',
+        code: '02',
+        name: 'قاعة 02: المجموعات في الحضارات القديمة',
+        en: 'MUSEUMS IN ANCIENT CIVILIZATIONS',
+        era: 'مصر القديمة – اليونان – روما',
+        bounds: { minX: 12, maxX: 32, minZ: 12, maxZ: 26 },
+        color: '#d4af37',
+        ambientFreq: 110.00
+      },
+      {
+        id: 'room3',
+        code: '03',
+        name: 'قاعة 03: موسيون الإسكندرية القديم',
+        en: 'THE MOUSEION OF ALEXANDRIA',
+        era: 'القرن الثالث قبل الميلاد (العصر البطلمي)',
+        bounds: { minX: -32, maxX: -12, minZ: -4, maxZ: 10 },
+        color: '#dfc798',
+        ambientFreq: 146.83
+      },
+      {
+        id: 'room4',
+        code: '04',
+        name: 'قاعة 04: المجموعات والمتاحف في العصور الوسطى',
+        en: 'MEDIEVAL COLLECTIONS AND TREASURIES',
+        era: 'القرن الخامس – القرن الرابع عشر الميلادي',
+        bounds: { minX: 12, maxX: 32, minZ: -4, maxZ: 10 },
+        color: '#7c2d36',
+        ambientFreq: 123.47
+      },
+      {
+        id: 'room5',
+        code: '05',
+        name: 'قاعة 05: عصر النهضة ودواليب العجائب',
+        en: 'THE RENAISSANCE & CABINETS OF CURIOSITIES',
+        era: 'القرن الخامس عشر – السابع عشر الميلادي',
+        bounds: { minX: -32, maxX: -12, minZ: -20, maxZ: -6 },
+        color: '#8b5a2b',
+        ambientFreq: 164.81
+      },
+      {
+        id: 'room6',
+        code: '06',
+        name: 'قاعة 06: نشأة المتاحف العامة',
+        en: 'THE BIRTH OF PUBLIC MUSEUMS',
+        era: 'أواخر القرن السابع عشر – القرن التاسع عشر',
+        bounds: { minX: 12, maxX: 32, minZ: -20, maxZ: -6 },
+        color: '#2e4a3e',
+        ambientFreq: 174.61
+      },
+      {
+        id: 'room7',
+        code: '07',
+        name: 'قاعة 07: المتاحف الحديثة والمعاصرة',
+        en: 'MODERN AND CONTEMPORARY MUSEUMS',
+        era: 'القرن العشرون – بدايات القرن الحادي والعشرين',
+        bounds: { minX: -32, maxX: -12, minZ: -36, maxZ: -22 },
+        color: '#e2e8f0',
+        ambientFreq: 196.00
+      },
+      {
+        id: 'room8',
+        code: '08',
+        name: 'قاعة 08: متاحف المستقبل',
+        en: 'THE MUSEUMS OF THE FUTURE',
+        era: 'العصر الرقمي والذكاء الاصطناعي والواقع الممتد',
+        bounds: { minX: 12, maxX: 32, minZ: -36, maxZ: -22 },
+        color: '#22d3ee',
+        ambientFreq: 220.00
+      }
+    ];
+
+    // 40 Detailed Historical Exhibits (5 per room) with verified historical accuracy
+    const EXHIBITS_DATA = [
+      // === ROOM 01: ORIGINS OF COLLECTIONS ===
+      {
+        id: 'r1_e1', room: 'room1', pos: [-28, 0, 23], shape: 'tablet', color: 0xb8864b,
+        title: 'نموذج توضيحي لمجموعة الأميرة إنيغالدي-نانا (أور)',
+        period: 'نحو 530 قبل الميلاد — بلاد الرافدين',
+        desc: 'إعادة تصور تعليمية للقى أثرية جمعها الملك نابونيد وابنته الكاهنة إنيغالدي-نانا في مدينة أور، مصحوبة بأسطوانة طينية تشرح القطع القديمة بثلاث لغات.',
+        importance: 'تمثل أقدم شواهد التنظيم التوثيقي للقطع الأثرية القديمة وتفسيرها للزوار المختارين.',
+        context: 'تنبيه تاريخي: لم تكن هذه الخزانة متحفاً عاماً بالمعنى الحديث، بل مجموعة ملكية وكهنوتية لحفظ الذاكرة التاريخية.',
+        ref: 'The British Museum — Ur Excavations & Ennigaldi-Nanna Cylinder'
+      },
+      {
+        id: 'r1_e2', room: 'room1', pos: [-28, 0, 15], shape: 'amphora', color: 0xa05a2c,
+        title: 'جرة تخزين نذرية من خزائن المعابد القديمة',
+        period: 'الألفية الثانية قبل الميلاد',
+        desc: 'أوانٍ فخارية مختومة كانت تُستخدم لحفظ القرابين والهدايا النذرية والسجلات داخل مخازن المعابد والقصور.',
+        importance: 'أرست فكرة الحفظ المادي طويل الأمد للمقتنيات ذات القيمة الرمزية والدينية.',
+        context: 'نشأت فكرة «الكنز المحفوظ» (Thesaurus) في المعابد قبل قرون طويلة من ظهور فكرة العرض المتحفي للجمهور.',
+        ref: 'ICOM — Key Concepts of Museology'
+      },
+      {
+        id: 'r1_e3', room: 'room1', pos: [-22, 0, 24], shape: 'crown', color: 0xd4af37,
+        title: 'تاج ملكي احتفالي من الخزائن الملكية',
+        period: 'العصر البرونزي المتأخر (إعادة تصور)',
+        desc: 'مقتنيات معدنية نفيسة كانت تُجمع بوصفها رموزاً للسيادة والشرعية وتُحفظ في خزائن محصنة.',
+        importance: 'توضح كيف ارتبط الجمع المبكر بالسلطة السياسية والدينية وليس بالبحث العلمي العام.',
+        context: 'كانت هذه المقتنيات محجوبة عن عامة الناس ولا يطلع عليها سوى الحكام والكهنة.',
+        ref: 'UNESCO — History of Cultural Heritage Preservation'
+      },
+      {
+        id: 'r1_e4', room: 'room1', pos: [-22, 0, 14], shape: 'stele', color: 0x8c7b65,
+        title: 'لوحة حجرية تذكارية للغنائم والهدايا الدبلوماسية',
+        period: 'القرن الثامن قبل الميلاد',
+        desc: 'نصب حجري يسجل قوائم الهدايا المتبادلة بين الممالك القديمة والقطع المحفوظة في البلاط الملكي.',
+        importance: 'تُعد القوائم الجردية المنقوشة البدايات الأولى لفكرة «سجل المقتنيات» (Inventory).',
+        context: 'تحول الجرد الإداري لاحقاً إلى علم الفهرسة والتوثيق المتحفي.',
+        ref: 'The Metropolitan Museum of Art — Ancient Near Eastern Art'
+      },
+      {
+        id: 'r1_e5', room: 'room1', pos: [-17, 0, 22], shape: 'chest', color: 0x6b4423,
+        title: 'صندوق حفظ المخطوطات والأختام الأسطوانية',
+        period: 'الألفية الأولى قبل الميلاد',
+        desc: 'صندوق خشبي مطعّم يُستخدم لحماية الأختام والألواح النفيسة من الرطوبة والتلف.',
+        importance: 'يعكس الوعي المبكر بضرورة توفير بيئة حافظة للقطع النادرة.',
+        context: 'يمثل الجذر الأول لمفهوم الصون الوقائي في المتاحف الحديثة.',
+        ref: 'ICOM-CC — History of Conservation'
+      },
+
+      // === ROOM 02: ANCIENT CIVILIZATIONS ===
+      {
+        id: 'r2_e1', room: 'room2', pos: [28, 0, 23], shape: 'obelisk', color: 0xc8a97e,
+        title: 'مقتنيات المعابد المصرية القديمة (مسلة نذرية)',
+        period: 'الدولة الحديثة — مصر القديمة',
+        desc: 'آثار وتماثيل كانت تُودع في أفنية المعابد المصرية تخليداً لذكرى الملوك وكبار الموظفين وتقرباً للمعبودات.',
+        importance: 'وفرت المعابد المصرية بيئة مستقرة حفظت آلاف القطع الفنية والتاريخية لقرون.',
+        context: 'كانت قدس الأقداس مقتصرة على الكهنة، بينما أُتيح للعامة رؤية الساحات الخارجية في الأعياد.',
+        ref: 'UNESCO — Egyptian Museum & Temple Heritage'
+      },
+      {
+        id: 'r2_e2', room: 'room2', pos: [28, 0, 15], shape: 'column', color: 0xf0ece1,
+        title: 'البيناكوثيكي (Pinakotheke) في الأكروبوليس بأثينا',
+        period: 'القرن الخامس قبل الميلاد — اليونان الكلاسيكية',
+        desc: 'الجناح الشمالي للبروبيلايا في أثينا، حيث عُرضت اللوحات الخشبية المرسومة والنذور الفنية للزوار.',
+        importance: 'يُعد من أقدم الأمثلة المعمارية المخصصة لعرض الأعمال الفنية للعامة في العالم الإغريقي.',
+        context: 'اشتُقت كلمة «موسيون» (Mouseion) من معابد ربات الفنون (Muses) في اليونان القديمة.',
+        ref: 'ICOM — Etymology and Origins of the Museum'
+      },
+      {
+        id: 'r2_e3', room: 'room2', pos: [22, 0, 24], shape: 'bust', color: 0xe8e4d8,
+        title: 'المجموعات الخاصة والعامة في روما القديمة',
+        period: 'القرن الأول ق.م – القرن الأول الميلادي',
+        desc: 'تماثيل رخامية جمعها القادة الرومان في فيلاتهم الخاصة أو عرضوها في الأروقة العامة (Porticus) مثل رواق أوكتافيا.',
+        importance: 'شهدت روما جدلاً مبكراً (مثل دعوة ماركوس أغريبا) لجعل الأعمال الفنية ملكاً عاماً للشعب بدلاً من حبسها في القصور.',
+        context: 'يمثل هذا التحول خطوة محورية نحو فكرة الإتاحة العامة للفنون.',
+        ref: 'The Louvre — History of Classical Collecting'
+      },
+      {
+        id: 'r2_e4', room: 'room2', pos: [22, 0, 14], shape: 'amphora', color: 0x2b2623,
+        title: 'خزائن المدن الإغريقية في دلفي وأولمبيا',
+        period: 'القرن السادس – الرابع قبل الميلاد',
+        desc: 'مبانٍ صغيرة شيدتها المدن اليونانية داخل المزارات المقدسة لحفظ التحف والمنحوتات النفيسة وعرضها.',
+        importance: 'جسدت التنافس الثقافي والفني بين المدن في حفظ روائعها الفنية.',
+        context: 'كانت بمثابة صالات عرض مبكرة تخضع لإشراف إداري دقيق وجرد سنوي.',
+        ref: 'The British Museum — Greek Sanctuaries and Treasuries'
+      },
+      {
+        id: 'r2_e5', room: 'room2', pos: [17, 0, 22], shape: 'tablet', color: 0xd8cfc0,
+        title: 'نقش جرد مقتنيات معبد البارثينون',
+        period: 'القرن الخامس قبل الميلاد',
+        desc: 'سجل حجري يوثق بدقة وزن وحالة كل قطعة محفوظة داخل خزانة المعبد.',
+        importance: 'يؤكد وجود نظم محاسبية وتوثيقية صارمة لحماية المجموعات القديمة من الفقد.',
+        context: 'يشبه في وظيفته بطاقات التسجيل المتحفي المعاصرة.',
+        ref: 'UNESCO — Documentary Heritage'
+      },
+
+      // === ROOM 03: MOUSEION OF ALEXANDRIA ===
+      {
+        id: 'r3_e1', room: 'room3', pos: [-28, 0, 7], shape: 'model_alex', color: 0xe6d5b8,
+        title: 'نموذج معماري تصوري لموسيون ومكتبة الإسكندرية',
+        period: 'القرن الثالث قبل الميلاد — العصر البطلمي',
+        desc: 'إعادة تصور للمجمع العلمي الذي أسسه بطليموس الأول سوتر، وضم أروقة للمشي والمناظرة، قاعات محاضرات، حدائق نباتية، ومكتبة كبرى.',
+        importance: 'جمع الموسيون بين البحث العلمي، الترجمة، حفظ المخطوطات، والعينات الطبيعية في مؤسسة واحدة.',
+        context: 'دقة تاريخية: كان الموسيون مؤسسة بحثية وأكاديمية للنخبة من العلماء، وليس متحفاً للعرض الجماهيري بالمعنى الحديث.',
+        ref: 'UNESCO — Bibliotheca Alexandrina & Ancient Mouseion History'
+      },
+      {
+        id: 'r3_e2', room: 'room3', pos: [-28, 0, -1], shape: 'scrolls', color: 0xd9c39e,
+        title: 'لفائف البردي وفهرس «البيناكيس» لكاليماخوس',
+        period: 'نحو 245 قبل الميلاد',
+        desc: 'مجموعة لفائف بردي محفوظة في صناديق أسطوانية، تمثل نظام التصنيف الببليوغرافي الذي وضعه الشاعر والعالم كاليماخوس.',
+        importance: 'أسس أول نظام تصنيف موضوعي للمعرفة الإنسانية في التاريخ.',
+        context: 'ألهمت منهجية التصنيف هذه طرق تنظيم المجموعات المتحفية والمكتبية لقرون.',
+        ref: 'Smithsonian Institution — History of Knowledge Organization'
+      },
+      {
+        id: 'r3_e3', room: 'room3', pos: [-22, 0, 8], shape: 'armillary', color: 0xd4af37,
+        title: 'ذات الحلق الفلكية (Armillary Sphere)',
+        period: 'القرن الثالث – الثاني قبل الميلاد',
+        desc: 'أداة فلكية برونزية استخدمها علماء الإسكندرية مثل إراتوستينس وهيبارخوس لقياس إحداثيات الأجرام السماوية.',
+        importance: 'تبرز ارتباط الموسيون بالأدوات العلمية التجريبية وليس بالنصوص المكتوبة فحسب.',
+        context: 'ساهمت مجموعات الأدوات العلمية في نشأة متاحف العلوم والتاريخ الطبيعي لاحقاً.',
+        ref: 'The British Museum — History of Hellenistic Astronomy'
+      },
+      {
+        id: 'r3_e4', room: 'room3', pos: [-22, 0, -2], shape: 'desk', color: 0x7c5330,
+        title: 'مقعد النسخ والترجمة والتحقيق العلمي',
+        period: 'العصر البطلمي في الإسكندرية',
+        desc: 'منضدة عمل العلماء والنساخين الذين قاموا بمقارنة النصوص اليونانية والمصرية والشرقية وتدقيقها.',
+        importance: 'حول الموسيون الإسكندرية إلى عاصمة عالمية للتبادل الثقافي والعلمي.',
+        context: 'يجسد دور المؤسسة المتحفية المبكرة بوصفها مركزاً لإنتاج المعرفة.',
+        ref: 'ICOM — Museums as Research Institutions'
+      },
+      {
+        id: 'r3_e5', room: 'room3', pos: [-17, 0, 6], shape: 'plant_jar', color: 0x4a7c59,
+        title: 'عينات الحدائق النباتية والحيوانية الملحقة بالموسيون',
+        period: 'القرن الثالث قبل الميلاد',
+        desc: 'أوعية حفظ العينات النباتية النادرة التي جُلبت من أقاليم مختلفة لدراستها وتصنيفها.',
+        importance: 'تمثل سابقة مبكرة لمجموعات التاريخ الطبيعي والحدائق النباتية العلمية.',
+        context: 'ربطت بين الملاحظة الميدانية وحفظ العينات للدراسة المقارنة.',
+        ref: 'UNESCO — Natural History Collections'
+      },
+
+      // === ROOM 04: MEDIEVAL COLLECTIONS & TREASURIES ===
+      {
+        id: 'r4_e1', room: 'room4', pos: [28, 0, 7], shape: 'reliquary', color: 0xd4af37,
+        title: 'صندوق ذخائر مذهب من خزائن الكاتدرائيات والأديرة',
+        period: 'القرن الثاني عشر الميلادي — العصور الوسطى',
+        desc: 'تحفة صياغة معدنية مرصعة بالأحجار الكريمة صُممت لحفظ الذخائر المقدسة والمقتنيات الكنسية الثمينة.',
+        importance: 'حافظت خزائن الأديرة والكنائس على روائع الفنون الصغرى والصياغة خلال العصور الوسطى.',
+        context: 'تنبيه تاريخي: كانت هذه الخزائن محصورة الوصول، وتُفتح فقط في المناسبات الدينية أو لكبار الزوار.',
+        ref: 'The Metropolitan Museum of Art — Medieval Treasury Arts'
+      },
+      {
+        id: 'r4_e2', room: 'room4', pos: [28, 0, -1], shape: 'codex', color: 0x6e1e2a,
+        title: 'مخطوطة مذهبة ومجلدة بالجلد والمعادن',
+        period: 'القرن الثالث عشر الميلادي',
+        desc: 'مخطوطة يدوية مزينة بالزخارف والمنمنمات، محفوظة داخل خزائن المكتبات الديرية والوقفية.',
+        importance: 'ساهمت مؤسسات الوقف والمكتبات في الحضارة الإسلامية والأديرة الأوروبية في صون التراث المكتوب.',
+        context: 'تُظهر تطور أساليب التجليد والحفظ الوقائي للمخطوطات.',
+        ref: 'UNESCO — Memory of the World Register'
+      },
+      {
+        id: 'r4_e3', room: 'room4', pos: [22, 0, 8], shape: 'astrolabe', color: 0xc9a227,
+        title: 'إسطرلاب نحاسي من روائع الصناعة العلمية الوسيطة',
+        period: 'القرن الحادي عشر – الثالث عشر الميلادي',
+        desc: 'أداة فلكية دقيقة تُستخدم لتحديد الوقت ومواقع النجوم والقبلة، وانتقلت عبر التبادل العلمي إلى الخزائن الأوروبية.',
+        importance: 'يبرهن على التفاعل الحضاري ودور المقتنيات العلمية في نقل المعرفة بين الشرق والغرب.',
+        context: 'أصبحت الإسطرلابات لاحقاً من أبرز مقتنيات «غرف العجائب» في عصر النهضة.',
+        ref: 'The British Museum — Islamic Scientific Instruments'
+      },
+      {
+        id: 'r4_e4', room: 'room4', pos: [22, 0, -2], shape: 'chalice', color: 0xe2c044,
+        title: 'آنية احتفالية من الفضة المذهبة',
+        period: 'القرن الرابع عشر الميلادي',
+        desc: 'قطعة من الفنون التطبيقية المعدنية كانت تُسجل في قوائم جرد الخزائن الملكية والكنسية.',
+        importance: 'توضح كيف ارتبطت قيمة القطع في العصور الوسطى بندرة مادتها ورمزيتها الروحية.',
+        context: 'لم يكن التصنيف قائماً على التسلسل التاريخي بل على القيمة المادية والرمزية.',
+        ref: 'The Louvre — Department of Decorative Arts'
+      },
+      {
+        id: 'r4_e5', room: 'room4', pos: [17, 0, 6], shape: 'chest', color: 0x3d2817,
+        title: 'خزانة حديدية مزدوجة الأقفال لحفظ الكنوز',
+        period: 'القرن الرابع عشر الميلادي',
+        desc: 'خزانة خشبية مدعمة بأشرطة حديدية لحماية المقتنيات النفيسة من السرقة والحريق.',
+        importance: 'تعكس أولوية الأمن المادي في فلسفة الخزائن الوسيطة.',
+        context: 'يمثل الانتقال من الخزانة المغلقة إلى العرض المنظم جوهر ثورة المتاحف اللاحقة.',
+        ref: 'ICOM — Evolution of Museum Security and Access'
+      },
+
+      // === ROOM 05: RENAISSANCE & CABINETS OF CURIOSITIES ===
+      {
+        id: 'r5_e1', room: 'room5', pos: [-28, 0, -9], shape: 'cabinet', color: 0x5c3a21,
+        title: 'دولاب العجائب (Wunderkammer / Kunstkammer)',
+        period: 'القرن السادس عشر الميلادي — عصر النهضة',
+        desc: 'خزانة خشبية متعددة الأدراج والأرفف تضم مزيجاً موسوعياً من روائع الطبيعة (Naturalia) ومصنوعات الإنسان (Artificialia).',
+        importance: 'يمثل دولاب العجائب الحلقة الوصل المباشرة بين المجموعات الخاصة والمتاحف العلمية الحديثة.',
+        context: 'سعى الجامعون في عصر النهضة إلى تمثيل الكون المصغر (Microcosm) داخل غرفة واحدة.',
+        ref: 'Smithsonian Institution — History of Cabinets of Curiosities'
+      },
+      {
+        id: 'r5_e2', room: 'room5', pos: [-28, 0, -17], shape: 'globe', color: 0x3b6e8c,
+        title: 'كرة أرضية وسماوية من عصر الاستكشافات الجغرافية',
+        period: 'القرن السادس عشر الميلادي',
+        desc: 'مجسم كروي يعكس توسع المعرفة الجغرافية وتدفق العينات النادرة من القارات المكتشفة حديثاً إلى أوروبا.',
+        importance: 'أدى اتساع العالم الجغرافي إلى ضرورة تطوير نظم تصنيف جديدة لاستيعاب آلاف الأنواع الجديدة.',
+        context: 'تُعد الخرائط والكرات الأرضية عنصراً أساسياً في غرف النهضة العلمية.',
+        ref: 'The British Museum — Renaissance Cartography & Globes'
+      },
+      {
+        id: 'r5_e3', room: 'room5', pos: [-22, 0, -8], shape: 'crystals', color: 0x9b5de5,
+        title: 'مجموعة معادن وأحجار كريمة وأصداف بحرية (Naturalia)',
+        period: 'القرن السادس عشر – السابع عشر الميلادي',
+        desc: 'عينات جيولوجية وبيولوجية جُمعت لدراسة تنوع الطبيعة وخصائصها الفيزيائية.',
+        importance: 'مهدت هذه المجموعات لتأسيس علم التصنيف الطبيعي (Taxonomy) ومتاحف التاريخ الطبيعي.',
+        context: 'من أبرز رواد هذا التوجه العالم الإيطالي أوليسه ألدروفاندي وفرانتشيسكو كالتسيولاري.',
+        ref: 'UNESCO — History of Natural Science Museums'
+      },
+      {
+        id: 'r5_e4', room: 'room5', pos: [-22, 0, -18], shape: 'armillary', color: 0xb8860b,
+        title: 'أدوات القياس والهندسة الدقيقة (Scientifica)',
+        period: 'القرن السابع عشر الميلادي',
+        desc: 'مجموعة من المراصد المصغرة، البوصلات، والعدسات البصرية التي عكست روح المنهج التجريبي.',
+        importance: 'تعكس تحول الجمع من مجرد الانبهار بالغرائب إلى الفحص العلمي المنهجي.',
+        context: 'كانت هذه الأدوات تُعرض جنباً إلى جنب مع الأعمال الفنية والعملات الأثرية.',
+        ref: 'The Metropolitan Museum of Art — Renaissance Studiolo'
+      },
+      {
+        id: 'r5_e5', room: 'room5', pos: [-17, 0, -10], shape: 'bust', color: 0xd4c5b0,
+        title: 'مجموعة العملات والمنحوتات الكلاسيكية (Antiquitates)',
+        period: 'القرن السادس عشر الميلادي',
+        desc: 'تماثيل ومسكوكات رومانية ويونانية أعاد إنسانيو عصر النهضة اكتشافها ودراستها.',
+        importance: 'أطلقت شرارة علم الآثار الحديث وتاريخ الفن المقارن.',
+        context: 'شكلت نواة المتاحف الكابيتولينية في روما وغيرها من المتاحف الأوروبية المبكرة.',
+        ref: 'ICOM — From Private Studiolo to Public Gallery'
+      },
+
+      // === ROOM 06: BIRTH OF PUBLIC MUSEUMS ===
+      {
+        id: 'r6_e1', room: 'room6', pos: [28, 0, -9], shape: 'model_museum', color: 0xf4f1ea,
+        title: 'المتحف البريطاني (تأسس 1753م — افتُتح للجمهور 1759م)',
+        period: '1753 – 1759 ميلادية — لندن',
+        desc: 'تأسس بموجب قرار البرلمان البريطاني بناءً على مجموعة السير هانز سلون، ليصبح أول متحف وطني عام مجاني الدخول في العالم.',
+        importance: 'أرسى مبدأ أن المجموعات الوطنية ملك للمعرفة الإنسانية ومتاحة مجاناً للباحثين والجمهور.',
+        context: 'يسبقه على المستوى الجامعي متحف أشموليان في أكسفورد الذي افتُتح للجمهور عام 1683م.',
+        ref: 'The British Museum — History of the Museum (1753)'
+      },
+      {
+        id: 'r6_e2', room: 'room6', pos: [28, 0, -17], shape: 'arch_louvre', color: 0xe8dcc4,
+        title: 'متحف اللوفر متحفاً عاماً (افتُتح في 10 أغسطس 1793م)',
+        period: '1793 ميلادية — باريس',
+        desc: 'تحويل القصر الملكي إلى «المتحف المركزي للفنون»، وفتح المجموعات الملكية أمام جميع المواطنين بلا استثناء.',
+        importance: 'يمثل نقطة التحول الديمقراطية الكبرى في تاريخ المتاحف وتحويل التراث إلى ملكية عامة.',
+        context: 'أصبح اللوفر نموذجاً معمارياً وتنظيمياً للمتاحف الوطنية في القرن التاسع عشر.',
+        ref: 'Musée du Louvre — From Palace to Museum (1793)'
+      },
+      {
+        id: 'r6_e3', room: 'room6', pos: [22, 0, -8], shape: 'catalog_books', color: 0x4a2c2a,
+        title: 'سجلات الفهرسة المنهجية والبطاقات المتحفية الأولى',
+        period: 'القرن الثامن عشر – التاسع عشر الميلادي',
+        desc: 'مجلدات فهرسة مطبوعة ومكتوبة بخط اليد تصنف المعروضات حسب المدرسة الفنية، العصر التاريخي، والمنشأ الجغرافي.',
+        importance: 'استبدلت الفوضى الموسوعية لدواليب العجائب بالترتيب الزمني والمدرسي المنظم.',
+        context: 'تطور نظام الثلاثة عصور (الحجري، البرونزي، الحديدي) على يد كريستيان يورغنسن تومسن في كوبنهاغن (1816م).',
+        ref: 'ICOM — History of Museum Classification'
+      },
+      {
+        id: 'r6_e4', room: 'room6', pos: [22, 0, -18], shape: 'vitrine_classic', color: 0x8c6d46,
+        title: 'خزانة العرض الزجاجية الكلاسيكية (Vitrine)',
+        period: 'القرن التاسع عشر الميلادي',
+        desc: 'خزانة من خشب الماهوغني والزجاج المصقول صُممت لحماية القطع من اللمس والغبار مع إتاحة رؤيتها بوضوح.',
+        importance: 'توازن بين الحفظ المادي والرؤية البصرية للزوار في القاعات المكتظة.',
+        context: 'انتشرت بكثافة مع المعارض الدولية الكبرى مثل المعرض العظيم في لندن عام 1851م.',
+        ref: 'Smithsonian Institution — 19th Century Exhibition Design'
+      },
+      {
+        id: 'r6_e5', room: 'room6', pos: [17, 0, -10], shape: 'column', color: 0xf7f5f0,
+        title: 'عمارة «معبد الفنون» الكلاسيكية الجديدة',
+        period: 'القرن التاسع عشر الميلادي',
+        desc: 'أعمدة أيونية وكورنثية وواجهات تذكارية منحت المتاحف العامة هيبة المؤسسات الثقافية والوطنية الكبرى.',
+        importance: 'ترسخت صورة المتحف بوصفه صرحاً للتنوير والتربية المدنية.',
+        context: 'ظهرت المتاحف الكبرى في واشنطن (سميثسونيان 1846م) ونيويورك (المتروبوليتان 1870م) والقاهرة (المتحف المصري 1902م).',
+        ref: 'Smithsonian Institution & The Metropolitan Museum of Art'
+      },
+
+      // === ROOM 07: MODERN & CONTEMPORARY MUSEUMS ===
+      {
+        id: 'r7_e1', room: 'room7', pos: [-28, 0, -25], shape: 'microscope', color: 0xe2e8f0,
+        title: 'مختبر الصون والترميم العلمي الحديث',
+        period: 'القرن العشرون – الحادي والعشرون',
+        desc: 'مجهر مجسم وأجهزة تحليل غير متلفة تُستخدم لفحص المواد الأثرية وتشخيص عوامل التلف قبل أي تدخل.',
+        importance: 'انتقل الترميم من اجتهاد حرفي إلى علم دقيق يقوم على مبدأ التدخل الأدنى وقابلية العكس.',
+        context: 'تأسس المجلس الدولي للمتاحف (ICOM) عام 1946م لوضع المعايير المهنية والأخلاقية للمتاحف عالمياً.',
+        ref: 'ICOM — Code of Ethics for Museums (1946 – Present)'
+      },
+      {
+        id: 'r7_e2', room: 'room7', pos: [-28, 0, -33], shape: 'climate_box', color: 0x94a3b8,
+        title: 'منظومة التحكم البيئي والمناخ المصغر (Microclimate)',
+        period: 'أواخر القرن العشرين',
+        desc: 'أجهزة قياس دقيقة للرطوبة النسبية، درجة الحرارة، وشدة الإضاءة (Lux) لحماية المواد العضوية الحساسة.',
+        importance: 'أطالت عمر المقتنيات الهشة عبر الوقاية البيئية بدلاً من الترميم العلاجي المتكرر.',
+        context: 'تمثل ركيزة أساسية في تصميم المتاحف المعاصرة ومخازنها.',
+        ref: 'UNESCO — Preventive Conservation Guidelines'
+      },
+      {
+        id: 'r7_e3', room: 'room7', pos: [-22, 0, -24], shape: 'white_cube', color: 0xffffff,
+        title: 'فلسفة العرض الحديث «المكعب الأبيض» والإضاءة المتحفية',
+        period: 'منتصف القرن العشرين',
+        desc: 'تصميم قاعات ذات جدران نقية وإضاءة موجهة خالية من الأشعة فوق البنفسجية لإبراز العمل الفني دون تشويش بصري.',
+        importance: 'ركزت على التجربة التأملية للزائر وسهولة الوصول لذوي الإعاقة.',
+        context: 'ترافق ذلك مع تطوير برامج التربية المتحفية والأنشطة المجتمعية لجميع الأعمار.',
+        ref: 'The Metropolitan Museum of Art — Modern Exhibition Practices'
+      },
+      {
+        id: 'r7_e4', room: 'room7', pos: [-22, 0, -34], shape: 'archive_terminal', color: 0x334155,
+        title: 'قواعد البيانات المتحفية الرقمية (CMS)',
+        period: 'تسعينيات القرن العشرين – الحاضر',
+        desc: 'نظام إدارة المجموعات الذي يربط رقم تسجيل القطعة بصورها، تقارير حالتها، وتاريخها البحثي.',
+        importance: 'مكّن الباحثين والجمهور من البحث في ملايين القطع المخزنة التي لا تتسع لها قاعات العرض.',
+        context: 'اعتمدت معايير دولية مثل CIDOC-CRM لتوحيد البيانات المتحفية عالمياً.',
+        ref: 'ICOM-CIDOC — Documentation Standards'
+      },
+      {
+        id: 'r7_e5', room: 'room7', pos: [-17, 0, -26], shape: 'edu_table', color: 0xcbd5e1,
+        title: 'منصة التفاعل التعليمي والمشاركة المجتمعية',
+        period: 'القرن الحادي والعشرون (تعريف ICOM 2022)',
+        desc: 'مساحة تعليمية تفاعلية تعكس تعريف المتحف الحديث بوصفه مؤسسة شاملة تعزز التنوع والاستدامة ومشاركة المجتمع.',
+        importance: 'لم يعد الزائر متلقياً سلبياً، بل شريكاً في الحوار الثقافي وتفسير التراث.',
+        context: 'اعتمد المؤتمر العام لـ ICOM في براغ 2022 تعريفاً محدثاً يؤكد الشمولية والاستدامة والتربية.',
+        ref: 'ICOM — Museum Definition (Prague, 2022)'
+      },
+
+      // === ROOM 08: MUSEUMS OF THE FUTURE ===
+      {
+        id: 'r8_e1', room: 'room8', pos: [28, 0, -25], shape: 'scanner3d', color: 0x22d3ee,
+        title: 'محطة المسح الضوئي الليزري والتصوير المساحي (3D Scanning)',
+        period: 'التقنيات الرقمية المعاصرة والمستقبلية',
+        desc: 'منظومة مسح ضوئي غير تلامسية تنشئ توأماً رقمياً (Digital Twin) فائق الدقة للقطع الأثرية بدقة الميكرون.',
+        importance: 'يحفظ سجلاً هندسياً كاملاً للتراث المهدد، ويتيح الدراسة عن بُعد والطباعة ثلاثية الأبعاد للمكفوفين.',
+        context: 'تُطبق هذه التقنية حالياً في كبرى المتاحف العالمية لحفظ التراث المعرض للخطر.',
+        ref: 'Smithsonian Institution — Smithsonian 3D Digitization'
+      },
+      {
+        id: 'r8_e2', room: 'room8', pos: [28, 0, -33], shape: 'hologram', color: 0x38bdf8,
+        title: 'منصة العرض التفاعلي ثلاثي الأبعاد والواقع المعزز (AR/VR)',
+        period: 'تجارب المستقبل المتحفية',
+        desc: 'عرض رقمي تفاعلي يعيد بناء الألوان الأصلية للآثار أو يضع القطعة في سياقها المعماري الأصلي افتراضياً.',
+        importance: 'يتجاوز الحدود الجغرافية ويمنح الملايين حول العالم إمكانية استكشاف المتاحف تفاعلياً.',
+        context: 'تنبيه علمي: لا تزال هذه التقنيات في طور الانتشار التدريجي وتُعد مكملاً للقطعة الأصلية وليست بديلاً عنها.',
+        ref: 'UNESCO — Digital Heritage & Virtual Museums'
+      },
+      {
+        id: 'r8_e3', room: 'room8', pos: [22, 0, -24], shape: 'ai_core', color: 0x06b6d4,
+        title: 'تطبيقات الذكاء الاصطناعي في الفهرسة والبحث المتحفي',
+        period: 'العقد الثالث من القرن الحادي والعشرين',
+        desc: 'نموذج يوضح استخدام خوارزميات الرؤية الحاسوبية ومعالجة اللغات في ربط المخطوطات، ترجمة النقوش، وتيسير الوصول.',
+        importance: 'يسرّع تحليل الأرشيفات الضخمة ويكشف الروابط الخفية بين المجموعات المتباعدة.',
+        context: 'يتطلب إشرافاً بشرياً صارماً لتجنب التحيز الخوارزمي وضمان الدقة التاريخية.',
+        ref: 'ICOM — Digital Transformation & AI Ethics in Museums'
+      },
+      {
+        id: 'r8_e4', room: 'room8', pos: [22, 0, -34], shape: 'cloud_archive', color: 0x818cf8,
+        title: 'الأرشيف السحابي المفتوح والوصول العالمي (Open Access)',
+        period: 'الحاضر والمستقبل الرقمي',
+        desc: 'بنية رقمية تتيح تحميل النماذج ثلاثية الأبعاد والصور عالية الدقة للمقتنيات تحت رخص المشاع الإبداعي.',
+        importance: 'يدعم العدالة المعرفية ويمكّن الطلاب والباحثين في كل مكان من التعلم والإبداع.',
+        context: 'تبنت مؤسسات كبرى مثل المتروبوليتان وسميثسونيان سياسات الوصول المفتوح لملايين السجلات.',
+        ref: 'The Metropolitan Museum of Art — Open Access Initiative'
+      },
+      {
+        id: 'r8_e5', room: 'room8', pos: [17, 0, -26], shape: 'ethics_pillar', color: 0xf59e0b,
+        title: 'ميثاق أخلاقيات المتاحف الرقمية والاستدامة',
+        period: 'تحديات المستقبل المتحفي',
+        desc: 'لوحة تحليلية تناقش قضايا الملكية الفكرية الرقمية، الفجوة الرقمية، البصمة الكربونية لمراكز البيانات، وأصالة التجربة.',
+        importance: 'يضمن أن تظل التكنولوجيا في خدمة الإنسان والثقافة والأمانة العلمية.',
+        context: 'المستقبل المتحفي يجمع بين دفء القطعة الأصلية وإمكانات الابتكار الرقمي المسؤول.',
+        ref: 'UNESCO — Recommendation on the Ethics of AI & Culture'
+      }
+    ];
+
+    const TIMELINE_DATA = [
+      {
+        year: 'نحو 530 ق.م',
+        title: 'خزائن المعابد ومجموعة إنيغالدي-نانا',
+        room: 'قاعة 01',
+        summary: 'أقدم الشواهد المنظمة على جمع القطع التاريخية وتوثيقها بألواح تفسيرية في مدينة أور ببلاد الرافدين، وكانت مخصصة للنخبة الملكية والدينية.',
+        milestone: 'الانتقال من مجرد التخزين المادي إلى التوثيق التاريخي.'
+      },
+      {
+        year: 'القرن 5 – 1 ق.م',
+        title: 'الحضارات الكلاسيكية والبيناكوثيكي',
+        room: 'قاعة 02',
+        summary: 'ظهور قاعات عرض اللوحات والنذور في اليونان (Pinakotheke) والمجموعات العامة والخاصة في روما، مع بدايات النقاش حول حق الجمهور في رؤية الفنون.',
+        milestone: 'تبلور مفاهيم العرض البصري والملكية العامة للفن.'
+      },
+      {
+        year: 'القرن 3 ق.م',
+        title: 'موسيون الإسكندرية القديم',
+        room: 'قاعة 03',
+        summary: 'تأسيس مجمع البحث العلمي والمكتبة الكبرى في الإسكندرية البطلمية، حيث اجتمع العلماء لدراسة المخطوطات والأدوات الفلكية والعينات الطبيعية.',
+        milestone: 'ميلاد كلمة «Museum» وربط المجموعات بالبحث العلمي.'
+      },
+      {
+        year: 'القرون 5 – 14 م',
+        title: 'خزائن العصور الوسطى والأوقاف',
+        room: 'قاعة 04',
+        summary: 'حفظ الذخائر والمخطوطات النفيسة والأدوات العلمية في خزائن الكاتدرائيات والأديرة والمكتبات الوقفية الإسلامية، مع وصول محدود للجمهور.',
+        milestone: 'صون التراث المادي والمخطوط عبر قرون من التحولات.'
+      },
+      {
+        year: 'القرون 15 – 17 م',
+        title: 'عصر النهضة ودواليب العجائب (Wunderkammer)',
+        room: 'قاعة 05',
+        summary: 'نشأة غرف العجائب الخاصة التي جمعت بين الطبيعيات والمصنوعات والآثار، ومهّدت لظهور التصنيف العلمي وتأسيس متحف أشموليان عام 1683م.',
+        milestone: 'الانتقال من الخزانة المغلقة إلى الفضول العلمي والتصنيف.'
+      },
+      {
+        year: '1753 – 1793 م',
+        title: 'ولادة المتاحف الوطنية العامة الكبرى',
+        room: 'قاعة 06',
+        summary: 'تأسيس المتحف البريطاني (1753م/افتتاح 1759م) وتحويل قصر اللوفر إلى متحف عام للجمهورية (1793م)، مما رسخ مجانية وحق الإتاحة للجميع.',
+        milestone: 'تحول المتحف إلى مؤسسة وطنية تعليمية مفتوحة لعامة الشعب.'
+      },
+      {
+        year: '1946 – 2022 م',
+        title: 'المتاحف الحديثة والمعاصرة ومعايير ICOM',
+        room: 'قاعة 07',
+        summary: 'تأسيس المجلس الدولي للمتاحف (ICOM 1946)، تطور علوم الصون الوقائي، تصميم القاعات الحديثة، وإدماج التعليم والمشاركة المجتمعية.',
+        milestone: 'مأسسة أخلاقيات المتاحف والترميم العلمي والتربية المتحفية.'
+      },
+      {
+        year: 'الحاضر والمستقبل',
+        title: 'المتاحف الرقمية والتوائم ثلاثية الأبعاد',
+        room: 'قاعة 08',
+        summary: 'توظيف المسح الليزري ثلاثي الأبعاد، الواقع الافتراضي والمعزز، الذكاء الاصطناعي، والوصول المفتوح مع مراعاة الأخلاقيات والاستدامة.',
+        milestone: 'توسيع آفاق الوصول العالمي دون الاستغناء عن أصالة القطعة.'
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: 'ما الفرق الجوهري بين الخزائن الملكية القديمة والمتاحف العامة الحديثة؟',
+        options: [
+          'الخزائن القديمة كانت محصورة بالنخبة والكهنة ولم تكن مفتوحة لعامة الجمهور',
+          'الخزائن القديمة كانت تبيع التذاكر للسياح يومياً',
+          'لم تكن الخزائن القديمة تحتوي على أي قطع أثرية',
+          'المتاحف الحديثة تمنع دخول الباحثين والطلاب'
+        ],
+        ans: 0,
+        exp: 'الخزائن القديمة والمعابد حفظت المقتنيات لأغراض دينية أو ملكية ولم تكن مؤسسات عامة مفتوحة للجمهور.'
+      },
+      {
+        q: 'أين ظهرت مجموعة الأميرة إنيغالدي-نانا التي ضمت أسطوانة طينية شارحة للآثار؟',
+        options: ['في أثينا', 'في مدينة أور ببلاد الرافدين', 'في روما', 'في باريس'],
+        ans: 1,
+        exp: 'جُمعت نحو عام 530 ق.م في مدينة أور ببلاد الرافدين وتُعد من أقدم الأمثلة على التوثيق التفسيري للقطع.'
+      },
+      {
+        q: 'ماذا كانت تعني كلمة «بيناكوثيكي» (Pinakotheke) في أثينا القديمة؟',
+        options: ['مخزن للأسلحة البرونزية', 'قاعة لعرض اللوحات المرسومة في الأكروبوليس', 'مكتبة لفافات البردي', 'سوق للعملات الفضية'],
+        ans: 1,
+        exp: 'البيناكوثيكي هو الجناح الشمالي للبروبيلايا في أثينا وقد خُصص لعرض اللوحات الفنية للزوار.'
+      },
+      {
+        q: 'ما الطابع الأساسي لموسيون الإسكندرية القديم الذي تأسس في العصر البطلمي؟',
+        options: [
+          'مؤسسة بحثية وعلمية تضم مكتبة وقاعات دراسة وحدائق علمية',
+          'متجر لبيع التماثيل الرومانية',
+          'قلعة عسكرية ساحلية فقط',
+          'صالة عرض تجارية للفنون الحديثة'
+        ],
+        ans: 0,
+        exp: 'كان الموسيون مجمعاً علمياً وبحثياً للعلماء والدارسين، ومنه اشتُقت كلمة Museum.'
+      },
+      {
+        q: 'من هو العالم الذي وضع فهرس «البيناكيس» لتصنيف مقتنيات مكتبة الإسكندرية؟',
+        options: ['ليوناردو دافنشي', 'كاليماخوس', 'هانز سلون', 'كريستيان تومسن'],
+        ans: 1,
+        exp: 'وضع الشاعر والعالم كاليماخوس فهرس البيناكيس لتصنيف المعرفة والمخطوطات في الإسكندرية.'
+      },
+      {
+        q: 'كيف حفظت العصور الوسطى المقتنيات الثمينة والمخطوطات؟',
+        options: [
+          'عبر المتاحف الإلكترونية',
+          'في خزائن الكاتدرائيات والأديرة والمكتبات الوقفية',
+          'في الحدائق العامة المفتوحة',
+          'لم يتم حفظ أي مخطوطات في العصور الوسطى'
+        ],
+        ans: 1,
+        exp: 'لعبت خزائن الأديرة والكاتدرائيات والمكتبات الوقفية دوراً حاسماً في حفظ المخطوطات والتحف المعدنية.'
+      },
+      {
+        q: 'ما المقصود بمصطلح «دولاب العجائب» (Wunderkammer) في عصر النهضة؟',
+        options: [
+          'خزانة أو غرفة تجمع عينات الطبيعة والمصنوعات النادرة والأدوات العلمية',
+          'آلة طباعة للصحف اليومية',
+          'نوع من السفن البحرية',
+          'قانون لمنع جمع الآثار'
+        ],
+        ans: 0,
+        exp: 'جمعت دواليب العجائب بين الطبيعيات (Naturalia) والمصنوعات (Artificialia) ومهدت للتصنيف المتحفي.'
+      },
+      {
+        q: 'في أي عام تأسس المتحف البريطاني بموجب قرار البرلمان البريطاني؟',
+        options: ['1492م', '1753م', '1882م', '1946م'],
+        ans: 1,
+        exp: 'تأسس المتحف البريطاني عام 1753م استناداً إلى مجموعة السير هانز سلون، وافتُتح للجمهور عام 1759م.'
+      },
+      {
+        q: 'متى افتُتح متحف اللوفر بوصفه متحفاً عاماً مفتوحاً لجميع المواطنين؟',
+        options: ['10 أغسطس 1793م', '15 مايو 1600م', '1 يناير 1920م', '20 يوليو 1969م'],
+        ans: 0,
+        exp: 'افتُتح اللوفر في 10 أغسطس 1793م إبان الثورة الفرنسية ليجعل المجموعات الفنية متاحة لعامة الجمهور.'
+      },
+      {
+        q: 'أي متحف جامعي افتُتح للجمهور في أكسفورد عام 1683م؟',
+        options: ['متحف أشموليان (Ashmolean Museum)', 'متحف المتروبوليتان', 'متحف البرادو', 'متحف الأرميتاج'],
+        ans: 0,
+        exp: 'يُعد متحف أشموليان في جامعة أكسفورد (1683م) من أوائل المتاحف الجامعية المفتوحة للجمهور.'
+      },
+      {
+        q: 'ما اسم المنظمة الدولية التي تأسست عام 1946م لوضع معايير المتاحف وأخلاقياتها؟',
+        options: ['المجلس الدولي للمتاحف (ICOM)', 'منظمة الصحة العالمية', 'الاتحاد الدولي للاتصالات', 'وكالة الفضاء الأوروبية'],
+        ans: 0,
+        exp: 'تأسس المجلس الدولي للمتاحف (ICOM) عام 1946م ويعمل بالتعاون الوثيق مع اليونسكو.'
+      },
+      {
+        q: 'ما المبدأ الأساسي في علم الصون والترميم الحديث؟',
+        options: [
+          'التدخل الأدنى وقابلية العكس والاعتماد على الصون الوقائي',
+          'إعادة طلاء جميع الآثار بألوان حديثة لامعة',
+          'تعريض المخطوطات لأشعة الشمس المباشرة',
+          'استخدام مواد لاصقة دائمة غير قابلة للإزالة'
+        ],
+        ans: 0,
+        exp: 'يركز الترميم الحديث على الوقاية البيئية والتدخل الأدنى القابل للعكس للحفاظ على أصالة الأثر.'
+      },
+      {
+        q: 'لماذا يتم التحكم في شدة الإضاءة (Lux) والرطوبة النسبية داخل قاعات العرض الحديثة؟',
+        options: [
+          'لتوفير الكهرباء فقط',
+          'لحماية المواد العضوية الحساسة مثل البردي والمنسوجات والخشب من التلف',
+          'لإخفاء تفاصيل المعروضات عن الزوار',
+          'لزيادة حرارة القاعة'
+        ],
+        ans: 1,
+        exp: 'الضوء المرتفع وتذبذب الرطوبة يسببان تدهوراً كيميائياً وفيزيائياً سريعاً للمواد العضوية.'
+      },
+      {
+        q: 'ما المقصود بـ «التوأم الرقمي» (Digital Twin) في متاحف المستقبل؟',
+        options: [
+          'نسخة ورقية مصورة بالأبيض والأسود',
+          'نموذج رقمي ثلاثي الأبعاد فائق الدقة يوثق هندسة وملمس القطعة الأثرية',
+          'بناء متحف ثانٍ من الطوب',
+          'جهاز إنذار ضد الحريق'
+        ],
+        ans: 1,
+        exp: 'يُنتج التوأم الرقمي عبر المسح الليزري والتصوير المساحي لحفظ سجل دقيق للقطعة وإتاحتها للدراسة.'
+      },
+      {
+        q: 'كيف تسهم تقنيات المسح ثلاثي الأبعاد والطباعة في إتاحة المتاحف لذوي الإعاقة البصرية؟',
+        options: [
+          'عبر إنتاج نسخ ملموسة دقيقة يمكن لمسها بأمان دون الإضرار بالقطعة الأصلية',
+          'عبر إغلاق قاعات العرض أمامهم',
+          'عبر حذف البطاقات الشارحة',
+          'لا توجد أي فائدة لها في هذا المجال'
+        ],
+        ans: 0,
+        exp: 'تسمح النماذج ثلاثية الأبعاد بطباعة نسخ طبق الأصل تتيح للمكفوفين استكشاف التفاصيل باللمس.'
+      },
+      {
+        q: 'ما الدور الذي يلعبه الذكاء الاصطناعي في المتاحف المعاصرة؟',
+        options: [
+          'المساعدة في فهرسة الأرشيفات الضخمة والترجمة والبحث مع إشراف الخبراء',
+          'الاستغناء التام عن أمناء المتاحف والباحثين',
+          'تدمير السجلات الورقية القديمة',
+          'تغيير التواريخ الأثرية عشوائياً'
+        ],
+        ans: 0,
+        exp: 'يساعد الذكاء الاصطناعي في تحليل البيانات والأرشيفات وتسهيل الوصول، لكنه يتطلب مراجعة علمية بشرية.'
+      },
+      {
+        q: 'ما الموقف العلمي الدقيق تجاه تقنيات الواقع الافتراضي (VR) في المتاحف؟',
+        options: [
+          'أداة تعليمية وتفسيرية مكملة للقطعة الأصلية وليست بديلاً يلغي قيمتها',
+          'ستؤدي إلى إغلاق جميع المتاحف الحقيقية غداً',
+          'تقنية مستخدمة منذ العصر الروماني',
+          'تُستخدم فقط في الألعاب الترفيهية دون قيمة تعليمية'
+        ],
+        ans: 0,
+        exp: 'تُعزز التقنيات الغامرة الفهم والسياق لكنها تكمل التجربة المباشرة مع التراث المادي الأصيل.'
+      },
+      {
+        q: 'ما الذي أضافه تعريف ICOM للمتحف لعام 2022م؟',
+        options: [
+          'التأكيد على الشمولية، إتاحة الوصول، الاستدامة، ومشاركة المجتمعات',
+          'قصر دخول المتاحف على حملة الدكتوراه',
+          'منع إقامة المعارض التعليمية للأطفال',
+          'حصر المتاحف في اللوحات الزيتية فقط'
+        ],
+        ans: 0,
+        exp: 'أبرز تعريف براغ 2022 دور المتحف بوصفه مؤسسة شاملة ومستدامة تشارك المجتمع في المعرفة.'
+      },
+      {
+        q: 'لماذا تُعد خزائن العرض الزجاجية (Vitrines) ابتكاراً مهماً في القرن التاسع عشر؟',
+        options: [
+          'لأنها جمعت بين حماية القطعة من اللمس والغبار وإتاحة رؤيتها بوضوح للجمهور',
+          'لأنها كانت مصنوعة من الورق المقوى',
+          'لأنها كانت تمنع الضوء تماماً',
+          'لأنها كانت تُستخدم لنقل البضائع بحراً'
+        ],
+        ans: 0,
+        exp: 'سمحت الواجهات الزجاجية بتدفق أعداد كبيرة من الزوار مع حماية المقتنيات الحساسة.'
+      },
+      {
+        q: 'ما الرسالة الأساسية لمشروع «المتاحف عبر الزمن»؟',
+        options: [
+          'تتبع تطور فكرة المتحف من خزائن النخبة القديمة إلى مؤسسات المعرفة المفتوحة والمستقبل الرقمي',
+          'عرض صور عشوائية دون سياق تاريخي',
+          'إثبات أن المتاحف لم تتغير منذ خمسة آلاف عام',
+          'التركيز على الهندسة الميكانيكية فقط'
+        ],
+        ans: 0,
+        exp: 'يروي المتحف قصة تطور المؤسسة المتحفية نفسها عبر العصور وعلاقتها بالمجتمع والمعرفة.'
+      }
+    ];
+
+    const REFERENCES_DATA = [
+      {
+        org: 'المجلس الدولي للمتاحف — International Council of Museums (ICOM)',
+        desc: 'المرجع الدولي الأساسي لتعريف المتحف، مدونة الأخلاقيات المهنية، وتاريخ علم المتاحف (Museology).',
+        url: 'https://icom.museum/'
+      },
+      {
+        org: 'منظمة الأمم المتحدة للتربية والعلم والثقافة — UNESCO',
+        desc: 'توصيات اليونسكو بشأن حماية وتعزيز المتاحف والمجموعات وتنوعها ودورها في المجتمع والتراث الرقمي.',
+        url: 'https://www.unesco.org/'
+      },
+      {
+        org: 'المتحف البريطاني — The British Museum',
+        desc: 'تاريخ تأسيس أول متحف وطني عام مجاني (1753م) وتوثيق مجموعات بلاد الرافدين والحضارات القديمة.',
+        url: 'https://www.britishmuseum.org/'
+      },
+      {
+        org: 'متحف اللوفر — Musée du Louvre',
+        desc: 'تاريخ التحول من القصر الملكي إلى المتحف العام المفتوح للجمهور في 10 أغسطس 1793م.',
+        url: 'https://www.louvre.fr/en'
+      },
+      {
+        org: 'مؤسسة سميثسونيان — Smithsonian Institution',
+        desc: 'تاريخ دواليب العجائب، تصميم المعارض الحديثة، ومبادرات الرقمنة ثلاثية الأبعاد (Smithsonian 3D).',
+        url: 'https://www.si.edu/'
+      },
+      {
+        org: 'متحف المتروبوليتان للفنون — The Metropolitan Museum of Art',
+        desc: 'توثيق فنون الخزائن الوسيطة، غرف النهضة (Studiolo)، وسياسات الوصول المفتوح للمجموعات الرقمية.',
+        url: 'https://www.metmuseum.org/'
+      }
+    ];
+
+    // =========================================================================
+    // 2. PROCEDURAL PBR TEXTURES & WEB AUDIO SYNTHESIZER
+    // =========================================================================
+
+    function createProceduralTexture(type) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      if (type === 'marble') {
+        ctx.fillStyle = '#f3efe6';
+        ctx.fillRect(0, 0, 512, 512);
+        // Tile grid
+        ctx.strokeStyle = 'rgba(180, 165, 140, 0.45)';
+        ctx.lineWidth = 3;
+        for (let i = 0; i <= 512; i += 128) {
+          ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+        }
+        // Veins
+        for (let v = 0; v < 26; v++) {
+          ctx.beginPath();
+          let x = Math.random() * 512;
+          let y = Math.random() * 512;
+          ctx.moveTo(x, y);
+          for (let s = 0; s < 10; s++) {
+            x += (Math.random() - 0.5) * 90;
+            y += (Math.random() - 0.5) * 90;
+            ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = `rgba(165, 150, 125, ${0.08 + Math.random() * 0.14})`;
+          ctx.lineWidth = 1 + Math.random() * 2;
+          ctx.stroke();
+        }
+      } else if (type === 'sandstone') {
+        ctx.fillStyle = '#dfd0b4';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 4500; i++) {
+          const x = Math.random() * 512;
+          const y = Math.random() * 512;
+          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(150,120,80,0.12)' : 'rgba(255,250,240,0.14)';
+          ctx.fillRect(x, y, 2, 2);
+        }
+        ctx.strokeStyle = 'rgba(140, 115, 80, 0.25)';
+        ctx.lineWidth = 2;
+        for (let y = 0; y < 512; y += 64) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke();
+        }
+      } else if (type === 'wood') {
+        ctx.fillStyle = '#4a2e1b';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let y = 0; y < 512; y += 3) {
+          ctx.fillStyle = `rgba(25, 12, 4, ${0.15 + Math.sin(y * 0.08) * 0.12})`;
+          ctx.fillRect(0, y, 512, 2);
+        }
+        ctx.strokeStyle = '#d4af37';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(18, 18, 476, 476);
+        ctx.lineWidth = 2;
+        ctx.strokeRect(32, 32, 448, 448);
+      } else if (type === 'plaza') {
+        ctx.fillStyle = '#c8bca6';
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.strokeStyle = 'rgba(90, 80, 65, 0.35)';
+        ctx.lineWidth = 3;
+        for (let i = 0; i <= 512; i += 64) {
+          ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+        }
+      } else if (type === 'futuristic') {
+        ctx.fillStyle = '#0c1629';
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.25)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i <= 512; i += 64) {
+          ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    // Create crisp Arabic/English architectural sign textures via Canvas
+    function createSignTexture(arText, enText, bg = '#131929', fg = '#d4af37', border = '#d4af37') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1024, 256);
+
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 10;
+      ctx.strokeRect(14, 14, 996, 228);
+
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'bold 54px Cairo, Tajawal, sans-serif';
+      ctx.fillText(arText, 512, 96);
+
+      if (enText) {
+        ctx.fillStyle = '#e6d5b8';
+        ctx.font = '600 28px Cinzel, serif';
+        ctx.fillText(enText, 512, 178);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    // Web Audio API Sound Manager (No external URLs, activated on user interaction)
+    class SoundManager {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.ambientGain = null;
+        this.ambientOsc = null;
+        this.stepTimer = 0;
+      }
+
+      init() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+
+        // Soft ambient museum drone
+        this.ambientGain = this.ctx.createGain();
+        this.ambientGain.gain.value = 0.035;
+        this.ambientGain.connect(this.ctx.destination);
+
+        this.ambientOsc = this.ctx.createOscillator();
+        this.ambientOsc.type = 'sine';
+        this.ambientOsc.frequency.value = 110;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 260;
+
+        this.ambientOsc.connect(filter);
+        filter.connect(this.ambientGain);
+        this.ambientOsc.start();
+      }
+
+      setRoomTone(freq) {
+        if (!this.ctx || !this.ambientOsc) return;
+        this.ambientOsc.frequency.setTargetAtTime(freq, this.ctx.currentTime, 0.8);
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.ambientGain && this.ctx) {
+          this.ambientGain.gain.setTargetAtTime(this.muted ? 0 : 0.035, this.ctx.currentTime, 0.1);
+        }
+        return this.muted;
+      }
+
+      playFootstep() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(85 + Math.random() * 20, now);
+        osc.frequency.exponentialRampToValueAtTime(35, now + 0.09);
+
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.11);
+      }
+
+      playDoorSound(opening = true) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(opening ? 95 : 130, now);
+        osc.frequency.linearRampToValueAtTime(opening ? 145 : 80, now + 0.35);
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 320;
+
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      }
+
+      playChime() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+          gain.gain.setValueAtTime(0.06, now + idx * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.45);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.06);
+          osc.stop(now + idx * 0.06 + 0.5);
+        });
+      }
+    }
+
+    const sound = new SoundManager();
+
+    // =========================================================================
+    // 3. THREE.JS SCENE, LIGHTING, ARCHITECTURE & COLLISION SYSTEM
+    // =========================================================================
+
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x141c2e);
+    scene.fog = new THREE.FogExp2(0x141c2e, 0.0085);
+
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 180);
+    camera.position.set(0, 1.7, 44); // Start outside facing the grand entrance
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.appendChild(renderer.domElement);
+
+    const controls = new PointerLockControls(camera, document.body);
+
+    // Collision AABBs array: { minX, maxX, minZ, maxZ, active: true, id?: string }
+    const colliders = [];
+    function addCollider(minX, maxX, minZ, maxZ, id = null) {
+      const box = { minX, maxX, minZ, maxZ, active: true, id };
+      colliders.push(box);
+      return box;
+    }
+
+    // Textures & Shared Materials
+    const texMarble = createProceduralTexture('marble');
+    texMarble.repeat.set(8, 16);
+    const texSandstone = createProceduralTexture('sandstone');
+    texSandstone.repeat.set(6, 3);
+    const texWood = createProceduralTexture('wood');
+    const texPlaza = createProceduralTexture('plaza');
+    texPlaza.repeat.set(14, 14);
+    const texFuturistic = createProceduralTexture('futuristic');
+    texFuturistic.repeat.set(6, 6);
+
+    const matMarbleFloor = new THREE.MeshStandardMaterial({ map: texMarble, roughness: 0.25, metalness: 0.05 });
+    const matSandstoneWall = new THREE.MeshStandardMaterial({ map: texSandstone, roughness: 0.72 });
+    const matGold = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.28, metalness: 0.85 });
+    const matBronze = new THREE.MeshStandardMaterial({ color: 0x7a562e, roughness: 0.35, metalness: 0.78 });
+    const matDoorWood = new THREE.MeshStandardMaterial({ map: texWood, roughness: 0.45, metalness: 0.15 });
+    const matGlass = new THREE.MeshPhysicalMaterial({
+      color: 0xdff5ff, transparent: true, opacity: 0.24, roughness: 0.08, metalness: 0.1, transmission: 0.4
+    });
+
+    // Lighting Setup
+    const hemiLight = new THREE.HemisphereLight(0xfff5e4, 0x28324a, 0.85);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xffdfb0, 1.45);
+    sunLight.position.set(35, 55, 45);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 5;
+    sunLight.shadow.camera.far = 140;
+    const d = 48;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    scene.add(sunLight);
+
+    // Interior Atrium Warm Chandelier / Skylight Glow
+    const atriumLight = new THREE.PointLight(0xffebc2, 2.2, 42, 1.2);
+    atriumLight.position.set(0, 10, 6);
+    scene.add(atriumLight);
+
+    const concourseLight = new THREE.PointLight(0xfff2d6, 2.0, 44, 1.2);
+    concourseLight.position.set(0, 9.5, -18);
+    scene.add(concourseLight);
+
+    // Helper: Build Wall with Collider
+    function buildWall(x, y, z, w, h, d, material = matSandstoneWall, addCol = true) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+      mesh.position.set(x, y + h / 2, z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+      if (addCol) {
+        addCollider(x - w / 2, x + w / 2, z - d / 2, z + d / 2);
+      }
+      return mesh;
+    }
+
+    // Helper: Build Classical Column
+    function buildColumn(x, z, h = 7.5, r = 0.52, mat = matSandstoneWall) {
+      const group = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.BoxGeometry(r * 2.6, 0.5, r * 2.6), matGold);
+      base.position.y = 0.25;
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.88, r, h - 1.0, 20), mat);
+      shaft.position.y = h / 2;
+      shaft.castShadow = true;
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(r * 2.7, 0.5, r * 2.7), matGold);
+      cap.position.y = h - 0.25;
+      group.add(base, shaft, cap);
+      group.position.set(x, 0, z);
+      scene.add(group);
+      addCollider(x - r * 1.1, x + r * 1.1, z - r * 1.1, z + r * 1.1);
+      return group;
+    }
+
+    // =========================================================================
+    // 4. PHYSICAL HINGED DOORS SYSTEM
+    // =========================================================================
+
+    const interactiveDoors = [];
+
+    function createPhysicalDoor({ id, label, x, z, rotY = 0, width = 3.2, isDouble = true }) {
+      const doorGroup = new THREE.Group();
+      doorGroup.position.set(x, 0, z);
+      doorGroup.rotation.y = rotY;
+      scene.add(doorGroup);
+
+      const h = 4.2;
+      const frameMat = matBronze;
+
+      // Door Frame (Left, Right, Lintel)
+      const leftJamb = new THREE.Mesh(new THREE.BoxGeometry(0.25, h, 0.55), frameMat);
+      leftJamb.position.set(-width / 2 - 0.12, h / 2, 0);
+      const rightJamb = new THREE.Mesh(new THREE.BoxGeometry(0.25, h, 0.55), frameMat);
+      rightJamb.position.set(width / 2 + 0.12, h / 2, 0);
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(width + 0.5, 0.35, 0.6), matGold);
+      lintel.position.set(0, h + 0.17, 0);
+      doorGroup.add(leftJamb, rightJamb, lintel);
+
+      const pivots = [];
+      const interactiveMeshes = [];
+
+      if (isDouble) {
+        const leafW = width / 2 - 0.04;
+        // Left Leaf Pivot at -width/2
+        const leftPivot = new THREE.Group();
+        leftPivot.position.set(-width / 2, 0, 0);
+        const leftLeaf = new THREE.Mesh(new THREE.BoxGeometry(leafW, h - 0.05, 0.16), matDoorWood);
+        leftLeaf.position.set(leafW / 2, (h - 0.05) / 2, 0);
+        leftLeaf.castShadow = true;
+        const leftHandle = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), matGold);
+        leftHandle.position.set(leafW - 0.25, 1.35, 0.14);
+        const leftHandleBack = leftHandle.clone();
+        leftHandleBack.position.z = -0.14;
+        leftLeaf.add(leftHandle, leftHandleBack);
+        leftPivot.add(leftLeaf);
+        doorGroup.add(leftPivot);
+
+        // Right Leaf Pivot at +width/2
+        const rightPivot = new THREE.Group();
+        rightPivot.position.set(width / 2, 0, 0);
+        const rightLeaf = new THREE.Mesh(new THREE.BoxGeometry(leafW, h - 0.05, 0.16), matDoorWood);
+        rightLeaf.position.set(-leafW / 2, (h - 0.05) / 2, 0);
+        rightLeaf.castShadow = true;
+        const rightHandle = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), matGold);
+        rightHandle.position.set(-leafW + 0.25, 1.35, 0.14);
+        const rightHandleBack = rightHandle.clone();
+        rightHandleBack.position.z = -0.14;
+        rightLeaf.add(rightHandle, rightHandleBack);
+        rightPivot.add(rightLeaf);
+        doorGroup.add(rightPivot);
+
+        pivots.push({ pivot: leftPivot, dir: -1 }, { pivot: rightPivot, dir: 1 });
+        interactiveMeshes.push(leftLeaf, rightLeaf);
+      } else {
+        const pivot = new THREE.Group();
+        pivot.position.set(-width / 2, 0, 0);
+        const leaf = new THREE.Mesh(new THREE.BoxGeometry(width - 0.04, h - 0.05, 0.16), matDoorWood);
+        leaf.position.set((width - 0.04) / 2, (h - 0.05) / 2, 0);
+        leaf.castShadow = true;
+        const handle = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), matGold);
+        handle.position.set(width - 0.3, 1.35, 0.14);
+        leaf.add(handle);
+        pivot.add(leaf);
+        doorGroup.add(pivot);
+        pivots.push({ pivot, dir: -1 });
+        interactiveMeshes.push(leaf);
+      }
+
+      // Dynamic Collider matching door orientation
+      const isRotated = Math.abs(Math.sin(rotY)) > 0.5;
+      const col = isRotated
+        ? addCollider(x - 0.35, x + 0.35, z - width / 2, z + width / 2, id)
+        : addCollider(x - width / 2, x + width / 2, z - 0.35, z + 0.35, id);
+
+      const doorObj = {
+        id,
+        label,
+        isOpen: false,
+        angle: 0,
+        targetAngle: 0,
+        pivots,
+        collider: col,
+        worldPos: new THREE.Vector3(x, 1.6, z)
+      };
+
+      interactiveMeshes.forEach(m => {
+        m.userData = { interactType: 'door', door: doorObj };
+      });
+
+      interactiveDoors.push(doorObj);
+      return doorObj;
+    }
+
+    function toggleDoor(door) {
+      door.isOpen = !door.isOpen;
+      door.targetAngle = door.isOpen ? Math.PI * 0.48 : 0;
+      door.collider.active = !door.isOpen;
+      sound.playDoorSound(door.isOpen);
+    }
+
+    // =========================================================================
+    // 5. BUILD COMPLETE CONNECTED MUSEUM ARCHITECTURE
+    // =========================================================================
+
+    // Exterior Plaza Ground
+    const plazaFloor = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), new THREE.MeshStandardMaterial({ map: texPlaza, roughness: 0.85 }));
+    plazaFloor.rotation.x = -Math.PI / 2;
+    plazaFloor.position.set(0, -0.02, 20);
+    plazaFloor.receiveShadow = true;
+    scene.add(plazaFloor);
+
+    // Plaza Perimeter Boundaries (keeps player in accessible exterior area)
+    addCollider(-26, 26, 54, 56);
+    addCollider(-26, -24, 27, 55);
+    addCollider(24, 26, 27, 55);
+
+    // Decorative Plaza Reflecting Pools & Lantern Pillars
+    [-11, 11].forEach(px => {
+      const poolBorder = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.45, 11), matSandstoneWall);
+      poolBorder.position.set(px, 0.22, 41);
+      scene.add(poolBorder);
+      addCollider(px - 2.6, px + 2.6, 35.5, 46.5);
+
+      const water = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.4, 10.2),
+        new THREE.MeshStandardMaterial({ color: 0x164e63, roughness: 0.1, metalness: 0.8 })
+      );
+      water.rotation.x = -Math.PI / 2;
+      water.position.set(px, 0.46, 41);
+      scene.add(water);
+    });
+
+    // Main Building Marble Floor (covers Central Atrium + All 8 Wings: X from -33 to 33, Z from -38 to 28)
+    const interiorFloor = new THREE.Mesh(new THREE.PlaneGeometry(68, 68), matMarbleFloor);
+    interiorFloor.rotation.x = -Math.PI / 2;
+    interiorFloor.position.set(0, 0.01, -5);
+    interiorFloor.receiveShadow = true;
+    scene.add(interiorFloor);
+
+    // Monumental South Facade (Z = 28) with 4.4m central doorway
+    buildWall(-18, 0, 28, 31.6, 10.5, 1.0); // West front wall
+    buildWall(18, 0, 28, 31.6, 10.5, 1.0);  // East front wall
+    buildWall(0, 4.4, 28, 5.2, 6.1, 1.0, matSandstoneWall, false); // Above main entrance
+
+    // Classical Portico Columns & Triangular Pediment at Main Entrance
+    [-6.5, -3.5, 3.5, 6.5].forEach(cx => buildColumn(cx, 31.2, 8.6, 0.58));
+
+    const pedimentShape = new THREE.Shape();
+    pedimentShape.moveTo(-9.2, 0);
+    pedimentShape.lineTo(9.2, 0);
+    pedimentShape.lineTo(0, 3.2);
+    pedimentShape.closePath();
+    const pedimentGeo = new THREE.ExtrudeGeometry(pedimentShape, { depth: 4.2, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.12 });
+    const pedimentMesh = new THREE.Mesh(pedimentGeo, matSandstoneWall);
+    pedimentMesh.position.set(0, 8.6, 27.6);
+    scene.add(pedimentMesh);
+
+    // Monumental Entrance Signboard
+    const mainBannerMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(13.5, 2.5),
+      new THREE.MeshBasicMaterial({ map: createSignTexture('المتاحف عبر الزمن — MUSEUMS THROUGH TIME', 'رحلة تفاعلية في تاريخ المتاحف • إعداد: فاطمة عبد الفتاح جاد محمد') })
+    );
+    mainBannerMesh.position.set(0, 6.8, 28.56);
+    scene.add(mainBannerMesh);
+
+    // Main Entrance Double Door (Z = 28)
+    createPhysicalDoor({
+      id: 'door_main',
+      label: 'البوابة الرئيسية للمتحف',
+      x: 0,
+      z: 28,
+      rotY: 0,
+      width: 4.0,
+      isDouble: true
+    });
+
+    // North Back Wall of Central Concourse (Z = -38)
+    buildWall(0, 0, -38, 68, 10.5, 1.0);
+
+    // Outer West & East Perimeter Walls of the Entire Museum (X = -33 and X = +33)
+    buildWall(-33, 0, -5, 1.0, 9.0, 68);
+    buildWall(33, 0, -5, 1.0, 9.0, 68);
+
+    // Central Atrium Colonade Pillars
+    [
+      [-7.5, 22], [7.5, 22],
+      [-7.5, 12], [7.5, 12],
+      [-7.5, -2], [7.5, -2],
+      [-7.5, -16], [7.5, -16],
+      [-7.5, -30], [7.5, -30]
+    ].forEach(([cx, cz]) => buildColumn(cx, cz, 9.5, 0.48));
+
+    // Ceilings (Atrium Skylight Frame + Wing Ceilings)
+    const wingCeilingMat = new THREE.MeshStandardMaterial({ color: 0xf5f0e6, roughness: 0.8 });
+    const westCeiling = new THREE.Mesh(new THREE.BoxGeometry(22, 0.5, 67), wingCeilingMat);
+    westCeiling.position.set(-22.5, 7.6, -5);
+    scene.add(westCeiling);
+
+    const eastCeiling = new THREE.Mesh(new THREE.BoxGeometry(22, 0.5, 67), wingCeilingMat);
+    eastCeiling.position.set(22.5, 7.6, -5);
+    scene.add(eastCeiling);
+
+    // Central Skylight Glass Roof
+    const skylight = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 66),
+      new THREE.MeshBasicMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+    );
+    skylight.rotation.x = Math.PI / 2;
+    skylight.position.set(0, 10.4, -5);
+    scene.add(skylight);
+
+    // =========================================================================
+    // 6. BUILD ALL 8 CONNECTED EXHIBITION ROOMS & THEIR PHYSICAL DOORS
+    // =========================================================================
+
+    const roomCenters = [
+      { id: 'room1', side: 'W', zCenter: 19, title: 'قاعة 01: جذور المتاحف والمجموعات القديمة', en: 'ORIGINS OF COLLECTIONS', floorColor: 0xd8c3a5 },
+      { id: 'room2', side: 'E', zCenter: 19, title: 'قاعة 02: المجموعات في الحضارات القديمة', en: 'ANCIENT CIVILIZATIONS', floorColor: 0xe6d5b8 },
+      { id: 'room3', side: 'W', zCenter: 3,  title: 'قاعة 03: موسيون الإسكندرية القديم', en: 'MOUSEION OF ALEXANDRIA', floorColor: 0xebd9be },
+      { id: 'room4', side: 'E', zCenter: 3,  title: 'قاعة 04: المتاحف في العصور الوسطى', en: 'MEDIEVAL TREASURIES', floorColor: 0xc9b79c },
+      { id: 'room5', side: 'W', zCenter: -13, title: 'قاعة 05: عصر النهضة ودواليب العجائب', en: 'CABINETS OF CURIOSITIES', floorColor: 0xb89b78 },
+      { id: 'room6', side: 'E', zCenter: -13, title: 'قاعة 06: نشأة المتاحف العامة', en: 'BIRTH OF PUBLIC MUSEUMS', floorColor: 0xe5e0d5 },
+      { id: 'room7', side: 'W', zCenter: -29, title: 'قاعة 07: المتاحف الحديثة والمعاصرة', en: 'MODERN & CONTEMPORARY', floorColor: 0xf1f5f9 },
+      { id: 'room8', side: 'E', zCenter: -29, title: 'قاعة 08: متاحف المستقبل', en: 'MUSEUMS OF THE FUTURE', floorColor: 0x0f172a }
+    ];
+
+    roomCenters.forEach(rc => {
+      const isWest = rc.side === 'W';
+      const wallX = isWest ? -12 : 12;
+      const roomCenterX = isWest ? -22.5 : 22.5;
+      const zMin = rc.zCenter - 7;
+      const zMax = rc.zCenter + 7;
+
+      // North & South Partition Walls of each room (Width 21m, from X=12 to 33 or -33 to -12)
+      buildWall(roomCenterX, 0, zMax, 21.2, 7.6, 0.7);
+      buildWall(roomCenterX, 0, zMin, 21.2, 7.6, 0.7);
+
+      // Concourse Corridor Wall at X = ±12 with a 3.2m doorway centered at zCenter
+      buildWall(wallX, 0, rc.zCenter + 4.4, 0.7, 7.6, 5.6);
+      buildWall(wallX, 0, rc.zCenter - 4.4, 0.7, 7.6, 5.6);
+      buildWall(wallX, 4.2, rc.zCenter, 0.7, 3.4, 3.2, matSandstoneWall, false);
+
+      // Room Floor Overlay for Distinct Period Atmosphere
+      const floorMat = rc.id === 'room8'
+        ? new THREE.MeshStandardMaterial({ map: texFuturistic, roughness: 0.2, metalness: 0.4 })
+        : new THREE.MeshStandardMaterial({ color: rc.floorColor, roughness: 0.35, metalness: 0.08 });
+      const roomFloor = new THREE.Mesh(new THREE.PlaneGeometry(20.4, 13.3), floorMat);
+      roomFloor.rotation.x = -Math.PI / 2;
+      roomFloor.position.set(roomCenterX, 0.02, rc.zCenter);
+      roomFloor.receiveShadow = true;
+      scene.add(roomFloor);
+
+      // Physical Hinged Door into the Room
+      createPhysicalDoor({
+        id: `door_${rc.id}`,
+        label: rc.title,
+        x: wallX,
+        z: rc.zCenter,
+        rotY: Math.PI / 2,
+        width: 3.1,
+        isDouble: true
+      });
+
+      // Overhead Room Sign Facing the Central Atrium
+      const signMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(5.2, 1.25),
+        new THREE.MeshBasicMaterial({
+          map: createSignTexture(
+            rc.title,
+            rc.en,
+            rc.id === 'room8' ? '#091326' : '#161b29',
+            rc.id === 'room8' ? '#22d3ee' : '#d4af37',
+            rc.id === 'room8' ? '#22d3ee' : '#d4af37'
+          )
+        })
+      );
+      signMesh.position.set(isWest ? wallX + 0.38 : wallX - 0.38, 5.3, rc.zCenter);
+      signMesh.rotation.y = isWest ? Math.PI / 2 : -Math.PI / 2;
+      scene.add(signMesh);
+
+      // Dedicated Room Point Light
+      const rLight = new THREE.PointLight(rc.id === 'room8' ? 0x38bdf8 : 0xffeed2, 1.65, 24, 1.2);
+      rLight.position.set(roomCenterX, 6.2, rc.zCenter);
+      scene.add(rLight);
+    });
+
+    // =========================================================================
+    // 7. CENTRAL CHRONOLOGICAL MUSEUM CLOCK & TIMELINE INSTALLATION (ATRIUM)
+    // =========================================================================
+
+    const centralClockGroup = new THREE.Group();
+    centralClockGroup.position.set(0, 0, 18);
+    scene.add(centralClockGroup);
+    addCollider(-2.2, 2.2, 15.8, 20.2);
+
+    // Marble Circular Plinth
+    const clockBase = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.4, 0.9, 32), matBronze);
+    clockBase.position.y = 0.45;
+    centralClockGroup.add(clockBase);
+
+    // Rotating Astrolabe / Chronological Dial Rings
+    const ringOuter = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.08, 16, 48), matGold);
+    ringOuter.position.y = 2.6;
+    const ringInner = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.06, 16, 48), matGold);
+    ringInner.position.y = 2.6;
+    ringInner.rotation.x = Math.PI / 3;
+    const centerGlobe = new THREE.Mesh(
+      new THREE.SphereGeometry(0.55, 24, 24),
+      new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.25, metalness: 0.7 })
+    );
+    centerGlobe.position.y = 2.6;
+    centralClockGroup.add(ringOuter, ringInner, centerGlobe);
+
+    // Interactive Timeline Console at the Central Atrium (Z = 6)
+    function createInteractiveConsole(x, z, titleAr, titleEn, demoKey, accentColor = 0xd4af37) {
+      const grp = new THREE.Group();
+      grp.position.set(x, 0, z);
+      scene.add(grp);
+      addCollider(x - 0.95, x + 0.95, z - 0.95, z + 0.95);
+
+      const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 1.15, 20), matBronze);
+      stand.position.y = 0.575;
+      const screenFrame = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.95, 0.14), matGold);
+      screenFrame.position.set(0, 1.5, 0);
+      screenFrame.rotation.x = -0.35;
+
+      const screenMat = new THREE.MeshBasicMaterial({
+        map: createSignTexture(titleAr, titleEn, '#0b1324', '#ffffff', '#' + accentColor.toString(16).padStart(6, '0'))
+      });
+      const screenFace = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.82), screenMat);
+      screenFace.position.set(0, 1.51, 0.08);
+      screenFace.rotation.x = -0.35;
+
+      screenFrame.userData = { interactType: 'demo', demoKey, label: titleAr };
+      screenFace.userData = { interactType: 'demo', demoKey, label: titleAr };
+
+      grp.add(stand, screenFrame, screenFace);
+      return grp;
+    }
+
+    // Place Interactive Demonstration Consoles in the Central Concourse so visitors encounter them physically
+    createInteractiveConsole(0, 6, 'الخط الزمني التفاعلي لتاريخ المتاحف', 'INTERACTIVE MUSEUM TIMELINE', 'timeline', 0xd4af37);
+    createInteractiveConsole(-4.5, -13, 'تجربة دولاب العجائب التفاعلي', 'CABINET OF CURIOSITIES LAB', 'curiosity', 0xc29b61);
+    createInteractiveConsole(4.5, -13, 'نظام تنسيق المجموعات المتحفية', 'CURATOR COLLECTION SYSTEM', 'curator', 0x10b981);
+    createInteractiveConsole(-4.5, -29, 'مختبر الصون والترميم الوقائي', 'CONSERVATION LAB DEMO', 'conservation', 0x38bdf8);
+    createInteractiveConsole(4.5, -29, 'محطة المسح الرقمي ثلاثي الأبعاد', '3D DIGITAL SCANNING STATION', 'scanner', 0x22d3ee);
+
+    // =========================================================================
+    // 8. PROCEDURAL 3D ARTIFACT GENERATOR FOR ALL 40 EXHIBITS
+    // =========================================================================
+
+    const interactiveExhibits = [];
+    const animatedArtifacts = [];
+
+    function buildProceduralArtifactMesh(shape, colorHex) {
+      const group = new THREE.Group();
+      const mainMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.35, metalness: 0.45 });
+
+      switch (shape) {
+        case 'amphora': {
+          const pts = [
+            new THREE.Vector2(0.0, 0.0), new THREE.Vector2(0.22, 0.04),
+            new THREE.Vector2(0.36, 0.35), new THREE.Vector2(0.28, 0.65),
+            new THREE.Vector2(0.12, 0.82), new THREE.Vector2(0.18, 0.95)
+          ];
+          const body = new THREE.Mesh(new THREE.LatheGeometry(pts, 24), mainMat);
+          const h1 = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.025, 10, 20, Math.PI), mainMat);
+          h1.position.set(0.22, 0.68, 0); h1.rotation.z = -Math.PI / 2;
+          const h2 = h1.clone(); h2.position.x = -0.22; h2.rotation.z = Math.PI / 2;
+          group.add(body, h1, h2);
+          break;
+        }
+        case 'tablet':
+        case 'stele': {
+          const slab = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.82, 0.12), mainMat);
+          slab.position.y = 0.42;
+          group.add(slab);
+          for (let r = 0; r < 6; r++) {
+            const line = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.03, 0.14), matGold);
+            line.position.set(0, 0.18 + r * 0.1, 0);
+            group.add(line);
+          }
+          break;
+        }
+        case 'crown':
+        case 'chalice': {
+          const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.24, 0.28, 24, 1, true), matGold);
+          ring.position.y = 0.25;
+          group.add(ring);
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2;
+            const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.06), new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.6, roughness: 0.1 }));
+            gem.position.set(Math.cos(a) * 0.28, 0.26, Math.sin(a) * 0.28);
+            const spike = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.14, 8), matGold);
+            spike.position.set(Math.cos(a) * 0.29, 0.44, Math.sin(a) * 0.29);
+            group.add(gem, spike);
+          }
+          break;
+        }
+        case 'obelisk': {
+          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.26, 0.95, 4), mainMat);
+          shaft.position.y = 0.48;
+          const pyramidion = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.22, 4), matGold);
+          pyramidion.position.y = 1.06;
+          group.add(shaft, pyramidion);
+          break;
+        }
+        case 'column': {
+          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.95, 16), mainMat);
+          col.position.y = 0.48;
+          const top = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.12, 0.45), matGold);
+          top.position.y = 0.98;
+          group.add(col, top);
+          break;
+        }
+        case 'bust': {
+          const socle = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.18, 16), matBronze);
+          socle.position.y = 0.09;
+          const chest = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.34, 0.24), mainMat);
+          chest.position.y = 0.34;
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 20, 20), mainMat);
+          head.scale.set(0.85, 1.15, 0.95);
+          head.position.y = 0.68;
+          group.add(socle, chest, head);
+          break;
+        }
+        case 'armillary':
+        case 'astrolabe': {
+          const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.22, 0.28, 16), matBronze);
+          stand.position.y = 0.14;
+          const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.025, 12, 32), matGold);
+          r1.position.y = 0.62;
+          const r2 = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.02, 12, 32), matGold);
+          r2.position.y = 0.62; r2.rotation.y = Math.PI / 3;
+          const core = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 16), mainMat);
+          core.position.y = 0.62;
+          group.add(stand, r1, r2, core);
+          animatedArtifacts.push(r1);
+          break;
+        }
+        case 'scrolls':
+        case 'catalog_books':
+        case 'codex': {
+          for (let i = 0; i < 4; i++) {
+            const book = new THREE.Mesh(new THREE.BoxGeometry(0.52 - i * 0.04, 0.11, 0.38), i % 2 === 0 ? mainMat : matBronze);
+            book.position.set(0, 0.06 + i * 0.12, 0);
+            book.rotation.y = (i - 1.5) * 0.18;
+            group.add(book);
+          }
+          break;
+        }
+        case 'globe': {
+          const cradle = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.025, 10, 28, Math.PI), matBronze);
+          cradle.position.y = 0.55; cradle.rotation.z = Math.PI;
+          const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 24), mainMat);
+          sphere.position.y = 0.55;
+          group.add(cradle, sphere);
+          animatedArtifacts.push(sphere);
+          break;
+        }
+        case 'crystals': {
+          for (let i = 0; i < 7; i++) {
+            const h = 0.35 + Math.random() * 0.45;
+            const cr = new THREE.Mesh(new THREE.ConeGeometry(0.09, h, 6), mainMat);
+            cr.position.set((Math.random() - 0.5) * 0.35, h / 2, (Math.random() - 0.5) * 0.35);
+            cr.rotation.set((Math.random() - 0.5) * 0.5, 0, (Math.random() - 0.5) * 0.5);
+            group.add(cr);
+          }
+          break;
+        }
+        case 'cabinet':
+        case 'reliquary':
+        case 'chest':
+        case 'vitrine_classic': {
+          const box = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.78, 0.44), mainMat);
+          box.position.y = 0.4;
+          const roof = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.28, 4), matGold);
+          roof.position.y = 0.93; roof.rotation.y = Math.PI / 4;
+          group.add(box, roof);
+          break;
+        }
+        case 'model_alex':
+        case 'model_museum':
+        case 'arch_louvre': {
+          const plat = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.1, 0.56), matBronze);
+          plat.position.y = 0.05;
+          const hall = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.36, 0.42), mainMat);
+          hall.position.y = 0.28;
+          const dome = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), matGold);
+          dome.position.y = 0.46;
+          group.add(plat, hall, dome);
+          break;
+        }
+        case 'scanner3d':
+        case 'hologram':
+        case 'ai_core': {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.02, 12, 32), new THREE.MeshBasicMaterial({ color: 0x22d3ee }));
+          ring.position.y = 0.55; ring.rotation.x = Math.PI / 2;
+          const holo = new THREE.Mesh(
+            new THREE.IcosahedronGeometry(0.26, 1),
+            new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true })
+          );
+          holo.position.y = 0.58;
+          group.add(ring, holo);
+          animatedArtifacts.push(holo);
+          break;
+        }
+        default: {
+          const base = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.25, 16), matBronze);
+          base.position.y = 0.125;
+          const obj = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), mainMat);
+          obj.position.y = 0.55;
+          group.add(base, obj);
+          animatedArtifacts.push(obj);
+        }
+      }
+
+      return group;
+    }
+
+    // Populate all 40 Exhibits onto Museum Pedestals with Glass Vitrines
+    EXHIBITS_DATA.forEach(ex => {
+      const [x, , z] = ex.pos;
+      const exGroup = new THREE.Group();
+      exGroup.position.set(x, 0, z);
+      scene.add(exGroup);
+
+      // Solid Collision Box for Pedestal
+      addCollider(x - 0.72, x + 0.72, z - 0.72, z + 0.72);
+
+      // Museum Pedestal
+      const isFuture = ex.room === 'room8';
+      const pedMat = isFuture
+        ? new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2, metalness: 0.8 })
+        : new THREE.MeshStandardMaterial({ color: 0xf5f0e6, roughness: 0.35 });
+      const trimMat = isFuture ? new THREE.MeshBasicMaterial({ color: 0x22d3ee }) : matGold;
+
+      const pedestal = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.05, 1.15), pedMat);
+      pedestal.position.y = 0.525;
+      pedestal.castShadow = true;
+      pedestal.receiveShadow = true;
+
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.08, 1.22), trimMat);
+      trim.position.y = 1.05;
+
+      // Protective Glass Case
+      const glassCase = new THREE.Mesh(new THREE.BoxGeometry(1.06, 1.25, 1.06), matGlass);
+      glassCase.position.y = 1.72;
+
+      // 3D Procedural Artifact inside Case
+      const artifact = buildProceduralArtifactMesh(ex.shape, ex.color);
+      artifact.position.y = 1.12;
+
+      exGroup.add(pedestal, trim, glassCase, artifact);
+
+      // Register Raycastable Targets
+      [pedestal, glassCase, ...artifact.children].forEach(mesh => {
+        mesh.userData = { interactType: 'exhibit', exhibit: ex };
+      });
+      interactiveExhibits.push({ group: exGroup, data: ex });
+    });
+
+    // =========================================================================
+    // 9. GUIDED TOUR WAYPOINTS (WALKING ROUTE THROUGH ALL 8 ROOMS)
+    // =========================================================================
+
+    const TOUR_STEPS = [
+      {
+        title: 'المحطة 1: المدخل التذكاري والبهو الرئيسي',
+        desc: 'تقدم نحو البوابة الرئيسية واضغط E لفتحها، ثم سر إلى البهو المركزي لمشاهدة ساعة تطور المتاحف.',
+        target: new THREE.Vector3(0, 1.7, 22)
+      },
+      {
+        title: 'المحطة 2: قاعة 01 — جذور المتاحف والمجموعات القديمة',
+        desc: 'توجه يساراً (غرباً) إلى قاعة 01 وافتح الباب لاستكشاف خزائن بلاد الرافدين ومجموعة إنيغالدي-نانا.',
+        target: new THREE.Vector3(-20, 1.7, 19)
+      },
+      {
+        title: 'المحطة 3: قاعة 02 — المجموعات في الحضارات القديمة',
+        desc: 'اعبر البهو شرقاً نحو قاعة 02 للتعرف على معابد مصر القديمة والبيناكوثيكي في أثينا ومجموعات روما.',
+        target: new THREE.Vector3(20, 1.7, 19)
+      },
+      {
+        title: 'المحطة 4: قاعة 03 — موسيون الإسكندرية القديم',
+        desc: 'اتجه شمالاً ثم غرباً إلى قاعة 03 لاستكشاف صرح البحث العلمي البطلمي ولفائف البردي وذات الحلق.',
+        target: new THREE.Vector3(-20, 1.7, 3)
+      },
+      {
+        title: 'المحطة 5: قاعة 04 — المجموعات في العصور الوسطى',
+        desc: 'انتقل إلى قاعة 04 شرقاً لمشاهدة خزائن الأديرة والكاتدرائيات والمخطوطات المذهبة والإسطرلاب.',
+        target: new THREE.Vector3(20, 1.7, 3)
+      },
+      {
+        title: 'المحطة 6: قاعة 05 — عصر النهضة ودواليب العجائب',
+        desc: 'تقدم شمالاً ثم غرباً إلى قاعة 05 لتأمل دواليب العجائب (Wunderkammer) وبدايات التصنيف العلمي.',
+        target: new THREE.Vector3(-20, 1.7, -13)
+      },
+      {
+        title: 'المحطة 7: قاعة 06 — نشأة المتاحف العامة',
+        desc: 'توجه شرقاً إلى قاعة 06 لاستعراض ولادة المتحف البريطاني (1753م) ومتحف اللوفر العام (1793م).',
+        target: new THREE.Vector3(20, 1.7, -13)
+      },
+      {
+        title: 'المحطة 8: قاعة 07 — المتاحف الحديثة والمعاصرة',
+        desc: 'واصل السير شمالاً ثم غرباً نحو قاعة 07 للتعرف على علوم الترميم الوقائي ومعايير ICOM الحديثة.',
+        target: new THREE.Vector3(-20, 1.7, -29)
+      },
+      {
+        title: 'المحطة 9: قاعة 08 — متاحف المستقبل',
+        desc: 'اختتم جولتك في قاعة 08 شرقاً لاستكشاف المسح الليزري ثلاثي الأبعاد والذكاء الاصطناعي وأخلاقيات المستقبل.',
+        target: new THREE.Vector3(20, 1.7, -29)
+      },
+      {
+        title: 'المحطة 10: التقييم النهائي والمختبرات التفاعلية',
+        desc: 'أحسنت! يمكنك الآن تجربة المختبرات التفاعلية الخمسة أو خوض الاختبار المعرفي المكون من 20 سؤالاً من الشريط العلوي.',
+        target: new THREE.Vector3(0, 1.7, 6)
+      }
+    ];
+
+    let currentTourIdx = 0;
+    function updateTourUI() {
+      const step = TOUR_STEPS[currentTourIdx];
+      document.getElementById('tour-progress-label').textContent = `الجولة الإرشادية • المحطة ${currentTourIdx + 1} / ${TOUR_STEPS.length}`;
+      document.getElementById('tour-title').textContent = step.title;
+      document.getElementById('tour-desc').textContent = step.desc;
+    }
+    updateTourUI();
+
+    document.getElementById('btn-tour-next').addEventListener('click', () => {
+      currentTourIdx = (currentTourIdx + 1) % TOUR_STEPS.length;
+      updateTourUI();
+    });
+    document.getElementById('btn-tour-prev').addEventListener('click', () => {
+      currentTourIdx = (currentTourIdx - 1 + TOUR_STEPS.length) % TOUR_STEPS.length;
+      updateTourUI();
+    });
+
+    // =========================================================================
+    // 10. PLAYER CONTROLS, SLIDING COLLISION & RAYCASTER INTERACTION
+    // =========================================================================
+
+    const moveState = { forward: false, backward: false, left: false, right: false, sprint: false };
+    const playerVelocity = new THREE.Vector3();
+    const playerDirection = new THREE.Vector3();
+    const PLAYER_RADIUS = 0.48;
+    const PLAYER_HEIGHT = 1.7;
+
+    let currentInteractTarget = null;
+    let isExperienceStarted = false;
+
+    function isModalOpen() {
+      return document.getElementById('modal-backdrop').classList.contains('open');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (isModalOpen()) {
+        if (e.code === 'Escape') closeModal();
+        return;
+      }
+      switch (e.code) {
+        case 'KeyW': case 'ArrowUp': moveState.forward = true; break;
+        case 'KeyS': case 'ArrowDown': moveState.backward = true; break;
+        case 'KeyA': case 'ArrowLeft': moveState.left = true; break;
+        case 'KeyD': case 'ArrowRight': moveState.right = true; break;
+        case 'ShiftLeft': case 'ShiftRight': moveState.sprint = true; break;
+        case 'KeyE':
+          if (currentInteractTarget) triggerInteraction(currentInteractTarget);
+          break;
+      }
+    });
+
+    document.addEventListener('keyup', (e) => {
+      switch (e.code) {
+        case 'KeyW': case 'ArrowUp': moveState.forward = false; break;
+        case 'KeyS': case 'ArrowDown': moveState.backward = false; break;
+        case 'KeyA': case 'ArrowLeft': moveState.left = false; break;
+        case 'KeyD': case 'ArrowRight': moveState.right = false; break;
+        case 'ShiftLeft': case 'ShiftRight': moveState.sprint = false; break;
+      }
+    });
+
+    // Pointer Lock & Click Interaction
+    controls.addEventListener('lock', () => {
+      document.getElementById('lock-banner').style.display = 'none';
+    });
+    controls.addEventListener('unlock', () => {
+      if (isExperienceStarted && !isModalOpen()) {
+        document.getElementById('lock-banner').style.display = 'block';
+      }
+    });
+
+    document.getElementById('lock-banner').addEventListener('click', () => {
+      if (!isModalOpen()) controls.lock();
+    });
+
+    renderer.domElement.addEventListener('click', () => {
+      if (!isExperienceStarted || isModalOpen()) return;
+      if (!controls.isLocked) {
+        controls.lock();
+      } else if (currentInteractTarget) {
+        triggerInteraction(currentInteractTarget);
+      }
+    });
+
+    // Circle vs AABB Sliding Collision Resolution
+    function resolveCollisions(pos) {
+      for (let i = 0; i < colliders.length; i++) {
+        const b = colliders[i];
+        if (!b.active) continue;
+
+        const closestX = Math.max(b.minX, Math.min(pos.x, b.maxX));
+        const closestZ = Math.max(b.minZ, Math.min(pos.z, b.maxZ));
+        const dx = pos.x - closestX;
+        const dz = pos.z - closestZ;
+        const distSq = dx * dx + dz * dz;
+
+        if (distSq < PLAYER_RADIUS * PLAYER_RADIUS) {
+          const dist = Math.sqrt(distSq);
+          if (dist > 0.0001) {
+            const overlap = PLAYER_RADIUS - dist;
+            pos.x += (dx / dist) * overlap;
+            pos.z += (dz / dist) * overlap;
+          } else {
+            pos.z += PLAYER_RADIUS;
+          }
+        }
+      }
+    }
+
+    // Raycaster for Doors, Exhibits & Interactive Consoles
+    const raycaster = new THREE.Raycaster();
+    raycaster.far = 4.5;
+
+    function updateRaycaster() {
+      if (!isExperienceStarted || isModalOpen()) return;
+      raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+      const hits = raycaster.intersectObjects(scene.children, true);
+
+      let found = null;
+      for (const hit of hits) {
+        let obj = hit.object;
+        while (obj) {
+          if (obj.userData && obj.userData.interactType) {
+            found = obj.userData;
+            break;
+          }
+          obj = obj.parent;
+        }
+        if (found) break;
+      }
+
+      currentInteractTarget = found;
+      const crosshair = document.getElementById('crosshair');
+      const prompt = document.getElementById('interact-prompt');
+
+      if (found) {
+        crosshair.classList.add('target-active');
+        prompt.style.display = 'block';
+        if (found.interactType === 'door') {
+          prompt.innerHTML = found.door.isOpen
+            ? `اضغط <span class="key-cap">E</span> لإغلاق ${found.door.label}`
+            : `اضغط <span class="key-cap">E</span> لفتح ${found.door.label}`;
+        } else if (found.interactType === 'exhibit') {
+          prompt.innerHTML = `اضغط <span class="key-cap">E</span> أو انقر لفحص: <strong>${found.exhibit.title}</strong>`;
+        } else if (found.interactType === 'demo') {
+          prompt.innerHTML = `اضغط <span class="key-cap">E</span> لتشغيل: <strong>${found.label}</strong>`;
+        }
+      } else {
+        crosshair.classList.remove('target-active');
+        prompt.style.display = 'none';
+      }
+    }
+
+    function triggerInteraction(target) {
+      if (target.interactType === 'door') {
+        toggleDoor(target.door);
+      } else if (target.interactType === 'exhibit') {
+        sound.playChime();
+        openExhibitModal(target.exhibit);
+      } else if (target.interactType === 'demo') {
+        sound.playChime();
+        openDemosModal(target.demoKey);
+      }
+    }
+
+    // =========================================================================
+    // 11. REAL-TIME ARCHITECTURAL MINI-MAP & CURRENT ROOM DETECTION
+    // =========================================================================
+
+    const minimapCanvas = document.getElementById('minimap-canvas');
+    const mCtx = minimapCanvas.getContext('2d');
+    let activeRoomId = 'exterior';
+
+    function detectCurrentRoom() {
+      const { x, z } = camera.position;
+      let detected = ROOMS_DATA[0];
+      for (const r of ROOMS_DATA) {
+        if (x >= r.bounds.minX && x <= r.bounds.maxX && z >= r.bounds.minZ && z <= r.bounds.maxZ) {
+          detected = r;
+          break;
+        }
+      }
+      if (detected.id !== activeRoomId) {
+        activeRoomId = detected.id;
+        document.getElementById('hud-era').textContent = detected.era;
+        document.getElementById('hud-room-name').textContent = detected.name;
+        document.getElementById('hud-room-en').textContent = detected.en;
+        sound.setRoomTone(detected.ambientFreq);
+      }
+
+      // Update distance to current Guided Tour target
+      const dist = camera.position.distanceTo(TOUR_STEPS[currentTourIdx].target);
+      document.getElementById('tour-distance-label').textContent = `المسافة: ${Math.round(dist)} م`;
+    }
+
+    function drawMiniMap() {
+      mCtx.clearRect(0, 0, 220, 180);
+
+      // Map world X [-36, 36] -> [10, 210], Z [-40, 52] -> [8, 172]
+      const toMapX = (wx) => 110 + (wx / 36) * 98;
+      const toMapY = (wz) => 78 + (wz / 48) * 86;
+
+      // Central Atrium
+      mCtx.fillStyle = activeRoomId === 'atrium' ? 'rgba(212, 175, 55, 0.35)' : 'rgba(255,255,255,0.08)';
+      mCtx.strokeStyle = '#d4af37';
+      mCtx.lineWidth = 1;
+      mCtx.fillRect(toMapX(-12), toMapY(-38), toMapX(12) - toMapX(-12), toMapY(28) - toMapY(-38));
+      mCtx.strokeRect(toMapX(-12), toMapY(-38), toMapX(12) - toMapX(-12), toMapY(28) - toMapY(-38));
+
+      // 8 Exhibition Rooms
+      ROOMS_DATA.filter(r => r.id.startsWith('room')).forEach(r => {
+        const x1 = toMapX(r.bounds.minX);
+        const y1 = toMapY(r.bounds.minZ);
+        const w = toMapX(r.bounds.maxX) - x1;
+        const h = toMapY(r.bounds.maxZ) - y1;
+
+        mCtx.fillStyle = activeRoomId === r.id ? 'rgba(212, 175, 55, 0.5)' : 'rgba(30, 41, 59, 0.85)';
+        mCtx.strokeStyle = activeRoomId === r.id ? '#fff' : r.color;
+        mCtx.fillRect(x1, y1, w, h);
+        mCtx.strokeRect(x1, y1, w, h);
+
+        mCtx.fillStyle = '#fff';
+        mCtx.font = 'bold 10px Cairo, sans-serif';
+        mCtx.textAlign = 'center';
+        mCtx.fillText(r.code, x1 + w / 2, y1 + h / 2 + 3);
+      });
+
+      // Tour Target Marker
+      const tPos = TOUR_STEPS[currentTourIdx].target;
+      mCtx.fillStyle = '#22d3ee';
+      mCtx.beginPath();
+      mCtx.arc(toMapX(tPos.x), toMapY(tPos.z), 4, 0, Math.PI * 2);
+      mCtx.fill();
+
+      // Player Position & View Cone
+      const px = toMapX(camera.position.x);
+      const py = toMapY(camera.position.z);
+      const dir = new THREE.Vector3();
+      camera.getWorldDirection(dir);
+      const angle = Math.atan2(dir.z, dir.x);
+
+      mCtx.fillStyle = 'rgba(212, 175, 55, 0.35)';
+      mCtx.beginPath();
+      mCtx.moveTo(px, py);
+      mCtx.arc(px, py, 14, angle - 0.45, angle + 0.45);
+      mCtx.closePath();
+      mCtx.fill();
+
+      mCtx.fillStyle = '#facc15';
+      mCtx.beginPath();
+      mCtx.arc(px, py, 4.2, 0, Math.PI * 2);
+      mCtx.fill();
+    }
+
+    // =========================================================================
+    // 12. MODALS: EXHIBIT VIEWER, 5 EDUCATIONAL DEMOS, 20-QUESTION QUIZ & DOCS
+    // =========================================================================
+
+    const modalBackdrop = document.getElementById('modal-backdrop');
+    const modalContent = document.getElementById('modal-content');
+
+    function openModal(html) {
+      if (controls.isLocked) controls.unlock();
+      modalContent.innerHTML = `<button class="modal-close" id="btn-close-modal" title="إغلاق">✕</button>${html}`;
+      modalBackdrop.classList.add('open');
+      document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove('open');
+      if (isExperienceStarted) {
+        document.getElementById('lock-banner').style.display = 'block';
+      }
+    }
+
+    // 12A. Exhibit Detail Panel
+    function openExhibitModal(ex) {
+      const roomObj = ROOMS_DATA.find(r => r.id === ex.room);
+      openModal(`
+        <span class="modal-tag">${roomObj ? roomObj.name : ''} • ${ex.period}</span>
+        <h2 class="modal-title">${ex.title}</h2>
+        <div class="exhibit-grid">
+          <div class="exhibit-visual-box">
+            <svg width="130" height="130" viewBox="0 0 120 120" fill="none" stroke="#d4af37" stroke-width="2">
+              <circle cx="60" cy="60" r="52" stroke-dasharray="4 4" opacity="0.5"/>
+              <path d="M35 88h50M42 88V48l18-14 18 14v40M52 88V62h16v26"/>
+              <circle cx="60" cy="24" r="5" fill="#d4af37"/>
+            </svg>
+            <div style="color: var(--gold-light); font-weight: 800; margin-top: 10px;">نموذج ثلاثي الأبعاد توضيحي</div>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 6px;">
+              إعادة تصور معمارية وتعليمية مبنية على التوثيق التاريخي المعتمد
+            </p>
+            <div style="margin-top: 14px; font-size: 0.78rem; color: #93c5fd; background: rgba(59,130,246,0.12); padding: 8px 12px; border-radius: 10px;">
+              <strong>المرجع المؤسسي:</strong><br>${ex.ref}
+            </div>
+          </div>
+          <div>
+            <div class="info-section">
+              <h4>الوصف التاريخي والأثري</h4>
+              <p>${ex.desc}</p>
+            </div>
+            <div class="info-section">
+              <h4>الأهمية التاريخية</h4>
+              <p>${ex.importance}</p>
+            </div>
+            <div class="info-section" style="border-right-color: var(--cyan);">
+              <h4>السياق في تطور فكرة المتحف</h4>
+              <p>${ex.context}</p>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    // 12B. Five Functional Interactive Educational Demonstrations
+    function openDemosModal(initialTab = 'timeline') {
+      openModal(`
+        <span class="modal-tag">المختبرات والمحاكاة التعليمية التفاعلية</span>
+        <h2 class="modal-title">التجارب التفاعلية لتاريخ المتاحف وعلومها</h2>
+        <div class="demo-tabs">
+          <button class="demo-tab ${initialTab === 'timeline' ? 'active' : ''}" data-tab="timeline">1. الخط الزمني التفاعلي</button>
+          <button class="demo-tab ${initialTab === 'curiosity' ? 'active' : ''}" data-tab="curiosity">2. دولاب العجائب</button>
+          <button class="demo-tab ${initialTab === 'conservation' ? 'active' : ''}" data-tab="conservation">3. مختبر الترميم الوقائي</button>
+          <button class="demo-tab ${initialTab === 'scanner' ? 'active' : ''}" data-tab="scanner">4. محطة المسح 3D</button>
+          <button class="demo-tab ${initialTab === 'curator' ? 'active' : ''}" data-tab="curator">5. نظام تنسيق المجموعات</button>
+        </div>
+
+        <!-- DEMO 1: INTERACTIVE TIMELINE -->
+        <div class="demo-panel ${initialTab === 'timeline' ? 'active' : ''}" id="panel-timeline">
+          <p style="color: var(--sandstone); margin-bottom: 12px;">اختر حقبة زمنية لاستعراض التحول المؤسسي والمعماري في تاريخ المتاحف:</p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;" id="tl-buttons">
+            ${TIMELINE_DATA.map((item, idx) => `
+              <button class="tour-btn tl-step-btn" data-idx="${idx}" style="padding:8px 14px; font-size:0.85rem;">${item.year}</button>
+            `).join('')}
+          </div>
+          <div id="tl-display" class="info-section" style="padding: 18px;"></div>
+        </div>
+
+        <!-- DEMO 2: CABINET OF CURIOSITIES -->
+        <div class="demo-panel ${initialTab === 'curiosity' ? 'active' : ''}" id="panel-curiosity">
+          <p style="color: var(--sandstone); margin-bottom: 10px;">
+            في عصر النهضة، صنّف الجامعون مقتنيات «دولاب العجائب» إلى أربع فئات رئيسية. انقر على أي عينة لتحديد تصنيفها العلمي:
+          </p>
+          <div class="card-grid" id="curiosity-grid">
+            <div class="interactive-item-card" data-cat="Naturalia (الطبيعيات)" data-info="تشمل المعادن، الأصداف البحرية، الأحافير، والنباتات النادرة التي أرست أسس متاحف التاريخ الطبيعي.">
+              <strong>💎 بلورة كوارتز وأصداف بحرية</strong><div style="font-size:0.8rem; color:var(--text-muted);">انقر للتصنيف</div>
+            </div>
+            <div class="interactive-item-card" data-cat="Artificialia (المصنوعات الفنية)" data-info="تشمل المنحوتات الدقيقة، اللوحات، والقطع الخزفية التي تُظهر براعة الصانع البشري.">
+              <strong>🏺 إناء خزفي مزخرف ومنحوتة عاجية</strong><div style="font-size:0.8rem; color:var(--text-muted);">انقر للتصنيف</div>
+            </div>
+            <div class="interactive-item-card" data-cat="Scientifica (الأدوات العلمية)" data-info="تشمل الإسطرلابات، الكرات السماوية، والعدسات البصرية التي عكست تطور المنهج التجريبي.">
+              <strong>🧭 إسطرلاب نحاسي وبوصلة فلكية</strong><div style="font-size:0.8rem; color:var(--text-muted);">انقر للتصنيف</div>
+            </div>
+            <div class="interactive-item-card" data-cat="Antiquitates (الآثار القديمة)" data-info="تشمل العملات الرومانية والنقوش الكلاسيكية التي أطلقت علم الآثار الحديث.">
+              <strong>🪙 مسكوكات رومانية ونقش حجري</strong><div style="font-size:0.8rem; color:var(--text-muted);">انقر للتصنيف</div>
+            </div>
+          </div>
+          <div id="curiosity-result" class="info-section" style="margin-top:14px;">
+            <h4>نتيجة التصنيف المتحفي المبكر</h4>
+            <p>اختر إحدى العينات أعلاه للتعرف على كيفية تنظيمها في غرف العجائب بالقرن السادس عشر.</p>
+          </div>
+        </div>
+
+        <!-- DEMO 3: MUSEUM CONSERVATION LAB -->
+        <div class="demo-panel ${initialTab === 'conservation' ? 'active' : ''}" id="panel-conservation">
+          <p style="color: var(--sandstone); margin-bottom: 12px;">
+            اضبط الظروف البيئية لحفظ <strong>مخطوطة بردي أثرية</strong> داخل خزانة العرض وفق معايير الصون الوقائي (ICOM-CC):
+          </p>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:14px;">
+            <div class="info-section">
+              <label>الرطوبة النسبية (RH): <strong id="rh-val">50%</strong></label>
+              <input type="range" id="rh-slider" min="20" max="85" value="50" style="width:100%; margin-top:8px;">
+              <small style="color:var(--text-muted);">المعدل المثالي للمواد العضوية: 45% – 55%</small>
+            </div>
+            <div class="info-section">
+              <label>شدة الإضاءة (Lux): <strong id="lux-val">50 Lux</strong></label>
+              <input type="range" id="lux-slider" min="20" max="300" value="50" style="width:100%; margin-top:8px;">
+              <small style="color:var(--text-muted);">الحد الآمن للبردي والمنسوجات: ≤ 50 Lux</small>
+            </div>
+          </div>
+          <div id="conservation-feedback" class="info-section" style="border-right-color:#10b981;">
+            <h4>تقييم حالة الصون الوقائي: مثالية وآمنة ✅</h4>
+            <p>الظروف البيئية مستقرة وتمنع جفاف ألياف البردي أو نمو الفطريات، مع حماية الأحبار من البهتان الضوئي.</p>
+          </div>
+        </div>
+
+        <!-- DEMO 4: 3D DIGITAL SCANNING STATION -->
+        <div class="demo-panel ${initialTab === 'scanner' ? 'active' : ''}" id="panel-scanner">
+          <p style="color: var(--sandstone); margin-bottom: 12px;">
+            محاكاة إنشاء توأم رقمي (Digital Twin) لإناء أثري باستخدام المسح الضوئي غير التلامسي:
+          </p>
+          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+            <button class="btn-primary" id="btn-run-scan" style="padding:10px 20px; font-size:0.95rem;">▶ بدء المسح الليزري ثلاثي الأبعاد</button>
+            <button class="btn-secondary scan-mode-btn" data-mode="mesh">عرض الشبكة الهندسية (Wireframe)</button>
+            <button class="btn-secondary scan-mode-btn" data-mode="texture">عرض النسيج الواقعي (PBR)</button>
+          </div>
+          <div id="scan-viewport" style="background:#070d19; border:1px solid var(--cyan); border-radius:16px; padding:20px; text-align:center;">
+            <div id="scan-status" style="color:var(--cyan); font-weight:800; margin-bottom:8px;">الحالة: جاهز للمسح الضوئي (دقة 0.05 مم)</div>
+            <svg id="scan-svg" width="160" height="140" viewBox="0 0 120 120">
+              <path d="M42 100 L78 100 L86 65 C90 45 74 32 70 22 L76 14 L44 14 L50 22 C46 32 30 45 34 65 Z" fill="rgba(34,211,238,0.18)" stroke="#22d3ee" stroke-width="2"/>
+              <line id="laser-beam" x1="15" y1="20" x2="105" y2="20" stroke="#f43f5e" stroke-width="2.5" opacity="0"/>
+            </svg>
+            <div id="scan-metadata" style="font-size:0.84rem; color:var(--text-muted); margin-top:8px;">
+              معيار التوثيق: CIDOC-CRM / Dublin Core • الصيغة: glTF 2.0
+            </div>
+          </div>
+        </div>
+
+        <!-- DEMO 5: CURATOR COLLECTION SYSTEM -->
+        <div class="demo-panel ${initialTab === 'curator' ? 'active' : ''}" id="panel-curator">
+          <p style="color: var(--sandstone); margin-bottom: 10px;">
+            قم بدور <strong>أمين المتحف (Curator)</strong> واختر 3 قطع لبناء معرض مصغر متكامل السياق التاريخي:
+          </p>
+          <div class="card-grid" id="curator-items">
+            ${[
+              { name: 'أسطوانة إنيغالدي-نانا', era: 'العصور القديمة' },
+              { name: 'ذات الحلق من الإسكندرية', era: 'العصر الهلنستي' },
+              { name: 'دولاب عجائب عصر النهضة', era: 'عصر النهضة' },
+              { name: 'سجل افتتاح اللوفر 1793م', era: 'نشأة المتاحف العامة' },
+              { name: 'ماسح ليزري ثلاثي الأبعاد', era: 'المستقبل الرقمي' }
+            ].map((it, idx) => `
+              <div class="interactive-item-card curator-pick" data-idx="${idx}" data-name="${it.name}">
+                <strong>${it.name}</strong>
+                <div style="font-size:0.8rem; color:var(--gold-light);">${it.era}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div id="curator-summary" class="info-section" style="margin-top:14px;">
+            <h4>المجموعة المختارة (0 / 3)</h4>
+            <p>انقر على القطع أعلاه لإضافتها إلى خطة المعرض.</p>
+          </div>
+        </div>
+      `);
+
+      // Tab Switching Logic
+      modalContent.querySelectorAll('.demo-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          modalContent.querySelectorAll('.demo-tab').forEach(t => t.classList.remove('active'));
+          modalContent.querySelectorAll('.demo-panel').forEach(p => p.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById(`panel-${tab.dataset.tab}`).classList.add('active');
+        });
+      });
+
+      // Demo 1 Logic
+      const renderTimelineStep = (idx) => {
+        const d = TIMELINE_DATA[idx];
+        document.getElementById('tl-display').innerHTML = `
+          <div style="color:var(--gold); font-weight:800;">${d.year} • ${d.room}</div>
+          <h3 style="font-size:1.25rem; margin:4px 0 8px;">${d.title}</h3>
+          <p style="margin-bottom:8px;">${d.summary}</p>
+          <div style="color:var(--cyan); font-size:0.9rem;"><strong>نقطة التحول:</strong> ${d.milestone}</div>
+        `;
+      };
+      renderTimelineStep(0);
+      modalContent.querySelectorAll('.tl-step-btn').forEach(btn => {
+        btn.addEventListener('click', () => renderTimelineStep(Number(btn.dataset.idx)));
+      });
+
+      // Demo 2 Logic
+      modalContent.querySelectorAll('#curiosity-grid .interactive-item-card').forEach(card => {
+        card.addEventListener('click', () => {
+          modalContent.querySelectorAll('#curiosity-grid .interactive-item-card').forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+          document.getElementById('curiosity-result').innerHTML = `
+            <h4>التصنيف التاريخي: ${card.dataset.cat}</h4>
+            <p>${card.dataset.info}</p>
+          `;
+        });
+      });
+
+      // Demo 3 Logic
+      const rhSlider = document.getElementById('rh-slider');
+      const luxSlider = document.getElementById('lux-slider');
+      const updateConservation = () => {
+        const rh = Number(rhSlider.value);
+        const lux = Number(luxSlider.value);
+        document.getElementById('rh-val').textContent = `${rh}%`;
+        document.getElementById('lux-val').textContent = `${lux} Lux`;
+        const fb = document.getElementById('conservation-feedback');
+        if (rh >= 45 && rh <= 55 && lux <= 55) {
+          fb.style.borderRightColor = '#10b981';
+          fb.innerHTML = `<h4>تقييم حالة الصون الوقائي: مثالية وآمنة ✅</h4><p>الظروف البيئية مطابقة لمعايير المتاحف الدولية لحفظ المخطوطات والبردي.</p>`;
+        } else {
+          fb.style.borderRightColor = '#f59e0b';
+          fb.innerHTML = `<h4>تنبيه صون وقائي ⚠️</h4><p>${rh < 45 ? 'انخفاض الرطوبة يسبب تقصف الألياف.' : rh > 55 ? 'ارتفاع الرطوبة يهدد بنمو العفن والفطريات.' : ''} ${lux > 55 ? 'شدة الإضاءة مرتفعة وتسبب تلاشي الأحبار.' : ''}</p>`;
+        }
+      };
+      rhSlider.addEventListener('input', updateConservation);
+      luxSlider.addEventListener('input', updateConservation);
+
+      // Demo 4 Logic
+      document.getElementById('btn-run-scan').addEventListener('click', () => {
+        const status = document.getElementById('scan-status');
+        const beam = document.getElementById('laser-beam');
+        status.textContent = 'جارٍ المسح الليزري والتقاط سحابة النقاط (1,450,000 نقطة)...';
+        beam.setAttribute('opacity', '1');
+        let y = 15;
+        const iv = setInterval(() => {
+          y += 5;
+          beam.setAttribute('y1', y);
+          beam.setAttribute('y2', y);
+          if (y >= 105) {
+            clearInterval(iv);
+            beam.setAttribute('opacity', '0');
+            status.textContent = 'اكتمل بناء التوأم الرقمي ثلاثي الأبعاد بنجاح! ✅';
+          }
+        }, 55);
+      });
+      modalContent.querySelectorAll('.scan-mode-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const path = document.querySelector('#scan-svg path');
+          if (b.dataset.mode === 'mesh') {
+            path.setAttribute('fill', 'none');
+            path.setAttribute('stroke-dasharray', '3 2');
+          } else {
+            path.setAttribute('fill', 'rgba(212,175,55,0.45)');
+            path.removeAttribute('stroke-dasharray');
+          }
+        });
+      });
+
+      // Demo 5 Logic
+      const picked = new Set();
+      modalContent.querySelectorAll('.curator-pick').forEach(card => {
+        card.addEventListener('click', () => {
+          const name = card.dataset.name;
+          if (picked.has(name)) {
+            picked.delete(name);
+            card.classList.remove('selected');
+          } else if (picked.size < 3) {
+            picked.add(name);
+            card.classList.add('selected');
+          }
+          const sum = document.getElementById('curator-summary');
+          sum.innerHTML = `
+            <h4>المجموعة المختارة (${picked.size} / 3)</h4>
+            <p>${picked.size === 0 ? 'اختر حتى 3 قطع لتكوين سردية متحفية مترابطة.' : 'القطع المختارة: ' + Array.from(picked).join(' — ')}</p>
+            ${picked.size === 3 ? '<div style="color:#10b981; margin-top:6px; font-weight:700;">✅ اكتملت خطة المعرض المصغر بنجاح وتوازن بين الحفظ والإتاحة التعليمية!</div>' : ''}
+          `;
+        });
+      });
+    }
+
+    // 12C. 20-Question Interactive Arabic Quiz
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    function openQuizModal() {
+      quizIndex = 0;
+      quizScore = 0;
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      quizAnswered = false;
+      if (quizIndex >= QUIZ_QUESTIONS.length) {
+        const pct = Math.round((quizScore / QUIZ_QUESTIONS.length) * 100);
+        openModal(`
+          <span class="modal-tag">النتيجة النهائية للاختبار التفاعلي</span>
+          <h2 class="modal-title">أتممت اختبار «المتاحف عبر الزمن»!</h2>
+          <div class="info-section" style="text-align:center; padding:24px;">
+            <div style="font-size:2.6rem; font-weight:900; color:var(--gold);">${quizScore} / ${QUIZ_QUESTIONS.length} (${pct}%)</div>
+            <p style="margin-top:10px; font-size:1.1rem;">
+              ${pct >= 80 ? 'ممتاز! لديك إلمام عميق بتاريخ المتاحف وتطورها المؤسسي والعلمي.' : pct >= 50 ? 'جيد جداً! يمكنك إعادة استكشاف القاعات الثماني لتعزيز معرفتك.' : 'بداية طيبة! ننصحك بالقيام بالجولة الإرشادية داخل القاعات ثم إعادة الاختبار.'}
+            </p>
+            <button class="btn-primary" id="btn-restart-quiz" style="margin-top:18px;">إعادة الاختبار من البداية</button>
+          </div>
+        `);
+        document.getElementById('btn-restart-quiz').addEventListener('click', openQuizModal);
+        return;
+      }
+
+      const item = QUIZ_QUESTIONS[quizIndex];
+      openModal(`
+        <span class="modal-tag">الاختبار المعرفي • السؤال ${quizIndex + 1} من ${QUIZ_QUESTIONS.length} • النقاط: ${quizScore}</span>
+        <h2 class="modal-title" style="font-size:1.4rem;">${item.q}</h2>
+        <div id="quiz-options-list">
+          ${item.options.map((opt, idx) => `
+            <button class="quiz-option" data-idx="${idx}">${opt}</button>
+          `).join('')}
+        </div>
+        <div id="quiz-feedback" class="info-section" style="display:none; margin-top:14px;"></div>
+        <div style="text-align:left; margin-top:14px;">
+          <button class="btn-primary" id="btn-next-q" style="display:none; padding:10px 24px; font-size:0.95rem;">السؤال التالي ←</button>
+        </div>
+      `);
+
+      modalContent.querySelectorAll('.quiz-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (quizAnswered) return;
+          quizAnswered = true;
+          const chosen = Number(btn.dataset.idx);
+          const allBtns = modalContent.querySelectorAll('.quiz-option');
+          allBtns.forEach((b, i) => {
+            b.disabled = true;
+            if (i === item.ans) b.classList.add('correct');
+            else if (i === chosen) b.classList.add('wrong');
+          });
+          if (chosen === item.ans) quizScore++;
+
+          const fb = document.getElementById('quiz-feedback');
+          fb.style.display = 'block';
+          fb.innerHTML = `
+            <h4>${chosen === item.ans ? 'إجابة صحيحة! أحسنت ✅' : 'إجابة غير دقيقة ❌'}</h4>
+            <p>${item.exp}</p>
+          `;
+          document.getElementById('btn-next-q').style.display = 'inline-block';
+        });
+      });
+
+      document.getElementById('btn-next-q').addEventListener('click', () => {
+        quizIndex++;
+        renderQuizQuestion();
+      });
+    }
+
+    // 12D. Historical Overview, Controls Guide, References & Pause Menu
+    function openReferencesModal() {
+      openModal(`
+        <span class="modal-tag">التوثيق العلمي والمراجع المؤسسية</span>
+        <h2 class="modal-title">المصادر المعتمدة في تاريخ المتاحف</h2>
+        <p style="color:var(--sandstone); margin-bottom:14px;">
+          تم إعداد المحتوى التاريخي والعلمي لمشروع <strong>«المتاحف عبر الزمن»</strong> بالاستناد إلى الأدبيات المؤسسية المعتمدة دولياً، مع التمييز الدقيق بين الخزائن القديمة، مؤسسات البحث الكلاسيكية، والمتاحف العامة الحديثة:
+        </p>
+        ${REFERENCES_DATA.map(r => `
+          <div class="info-section">
+            <h4>${r.org}</h4>
+            <p>${r.desc}</p>
+            <a href="${r.url}" target="_blank" rel="noopener noreferrer" style="color:var(--cyan); font-size:0.86rem; text-decoration:underline;">${r.url}</a>
+          </div>
+        `).join('')}
+        <div style="margin-top:14px; font-size:0.88rem; color:var(--gold-light);">
+          إعداد وتطوير: <strong>فاطمة عبد الفتاح جاد محمد</strong> — مشروع المتاحف عبر الزمن (MUSEUMS THROUGH TIME)
+        </div>
+      `);
+    }
+
+    function openControlsModal() {
+      openModal(`
+        <span class="modal-tag">دليل الزائر التفاعلي</span>
+        <h2 class="modal-title">تعليمات الحركة والاستكشاف داخل المتحف</h2>
+        <div class="card-grid">
+          <div class="info-section"><h4>التحرك والسير (W A S D)</h4><p>استخدم مفاتيح <strong>W</strong> للأمام، <strong>S</strong> للخلف، <strong>A</strong> لليسار، و<strong>D</strong> لليمين.</p></div>
+          <div class="info-section"><h4>المشي السريع (SHIFT)</h4><p>اضغط مع الاستمرار على مفتاح <strong>Shift</strong> لزيادة سرعة السير في الأروقة الطويلة.</p></div>
+          <div class="info-section"><h4>النظر الحر (الماوس)</h4><p>حرك الفأرة للنظر بزاوية 360 درجة على ارتفاع نظر الإنسان الطبيعي (1.7 متر).</p></div>
+          <div class="info-section"><h4>التفاعل والأبواب (E / نقر)</h4><p>اقترب من أي باب تاريخي أو معروض واضغط <strong>E</strong> لفتح الباب أو قراءة البطاقة التعريفية.</p></div>
+        </div>
+      `);
+    }
+
+    function openPauseModal() {
+      openModal(`
+        <span class="modal-tag">قائمة التحكم السريع</span>
+        <h2 class="modal-title">المتاحف عبر الزمن — MUSEUMS THROUGH TIME</h2>
+        <p style="color:var(--sandstone); margin-bottom:16px;">إعداد: <strong>فاطمة عبد الفتاح جاد محمد</strong></p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button class="btn-primary" id="btn-resume-walk">استئناف السير داخل المتحف</button>
+          <button class="btn-secondary" id="btn-return-entrance">العودة إلى المدخل الرئيسي الخارجي</button>
+          <button class="btn-secondary" id="btn-pause-refs">المراجع المؤسسية والتاريخية</button>
+        </div>
+      `);
+      document.getElementById('btn-resume-walk').addEventListener('click', () => {
+        closeModal();
+        controls.lock();
+      });
+      document.getElementById('btn-return-entrance').addEventListener('click', () => {
+        camera.position.set(0, PLAYER_HEIGHT, 42);
+        camera.rotation.set(0, 0, 0);
+        closeModal();
+        controls.lock();
+      });
+      document.getElementById('btn-pause-refs').addEventListener('click', openReferencesModal);
+    }
+
+    // =========================================================================
+    // 13. UI EVENT WIRING & LOADING SEQUENCE
+    // =========================================================================
+
+    document.getElementById('btn-start-journey').addEventListener('click', () => {
+      sound.init();
+      sound.playChime();
+      isExperienceStarted = true;
+      document.getElementById('intro-overlay').classList.add('hidden');
+      document.getElementById('hud').classList.add('active');
+      camera.position.set(0, PLAYER_HEIGHT, 37);
+      camera.lookAt(0, PLAYER_HEIGHT, 20);
+      controls.lock();
+    });
+
+    document.getElementById('btn-about-museums').addEventListener('click', openReferencesModal);
+    document.getElementById('btn-controls-guide').addEventListener('click', openControlsModal);
+
+    document.getElementById('btn-open-demos').addEventListener('click', () => openDemosModal('timeline'));
+    document.getElementById('btn-open-timeline').addEventListener('click', () => openDemosModal('timeline'));
+    document.getElementById('btn-open-quiz').addEventListener('click', openQuizModal);
+    document.getElementById('btn-open-refs').addEventListener('click', openReferencesModal);
+    document.getElementById('btn-pause-menu').addEventListener('click', openPauseModal);
+
+    document.getElementById('btn-toggle-audio').addEventListener('click', (e) => {
+      sound.init();
+      const muted = sound.toggleMute();
+      e.currentTarget.textContent = muted ? '🔇 صامت' : '🔊 الصوت';
+    });
+
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Smooth Loading Bar Completion
+    let loadPct = 0;
+    const loadInterval = setInterval(() => {
+      loadPct += 25;
+      document.getElementById('loading-progress').style.width = `${Math.min(loadPct, 100)}%`;
+      if (loadPct >= 100) {
+        clearInterval(loadInterval);
+        setTimeout(() => {
+          const ls = document.getElementById('loading-screen');
+          ls.style.opacity = '0';
+          setTimeout(() => { ls.style.display = 'none'; }, 750);
+        }, 250);
+      }
+    }, 120);
+
+    // =========================================================================
+    // 14. MAIN ANIMATION & SIMULATION LOOP
+    // =========================================================================
+
+    const clock = new THREE.Clock();
+    let bobTimer = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      // Cinematic Exterior Camera Orbit while on Intro Screen
+      if (!isExperienceStarted) {
+        const orbitAngle = Math.sin(elapsed * 0.22) * 0.42;
+        camera.position.x = Math.sin(orbitAngle) * 24;
+        camera.position.z = 36 + Math.cos(orbitAngle) * 14;
+        camera.position.y = 6.2 + Math.sin(elapsed * 0.4) * 0.6;
+        camera.lookAt(0, 4.5, 26);
+      } else if (controls.isLocked && !isModalOpen()) {
+        // First-Person Movement
+        const speed = moveState.sprint ? 8.2 : 4.6;
+        playerVelocity.x -= playerVelocity.x * 10.0 * delta;
+        playerVelocity.z -= playerVelocity.z * 10.0 * delta;
+
+        playerDirection.z = Number(moveState.forward) - Number(moveState.backward);
+        playerDirection.x = Number(moveState.right) - Number(moveState.left);
+        playerDirection.normalize();
+
+        if (moveState.forward || moveState.backward) playerVelocity.z -= playerDirection.z * speed * 10.0 * delta;
+        if (moveState.left || moveState.right) playerVelocity.x -= playerDirection.x * speed * 10.0 * delta;
+
+        controls.moveRight(-playerVelocity.x * delta);
+        controls.moveForward(-playerVelocity.z * delta);
+
+        // Collision Enforcement
+        resolveCollisions(camera.position);
+
+        // Subtle Human Head-Bob & Footstep Audio
+        const horizontalSpeed = Math.hypot(playerVelocity.x, playerVelocity.z);
+        if (horizontalSpeed > 0.35) {
+          bobTimer += delta * (moveState.sprint ? 13 : 9);
+          camera.position.y = PLAYER_HEIGHT + Math.sin(bobTimer) * 0.035;
+          sound.stepTimer += delta * (moveState.sprint ? 1.6 : 1.0);
+          if (sound.stepTimer >= 0.52) {
+            sound.stepTimer = 0;
+            sound.playFootstep();
+          }
+        } else {
+          camera.position.y += (PLAYER_HEIGHT - camera.position.y) * 8 * delta;
+        }
+      }
+
+      // Smooth Physical Door Hinge Animations
+      for (const d of interactiveDoors) {
+        if (Math.abs(d.angle - d.targetAngle) > 0.002) {
+          d.angle += (d.targetAngle - d.angle) * 6.5 * delta;
+          for (const p of d.pivots) {
+            p.pivot.rotation.y = d.angle * p.dir;
+          }
+        }
+      }
+
+      // Animate Central Chronological Clock & Kinetic Artifacts
+      ringOuter.rotation.y = elapsed * 0.35;
+      ringInner.rotation.z = elapsed * 0.55;
+      centerGlobe.rotation.y = -elapsed * 0.25;
+      for (let i = 0; i < animatedArtifacts.length; i++) {
+        animatedArtifacts[i].rotation.y = elapsed * 0.65 + i;
+      }
+
+      if (isExperienceStarted) {
+        updateRaycaster();
+        detectCurrentRoom();
+        drawMiniMap();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
